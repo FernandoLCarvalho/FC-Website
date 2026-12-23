@@ -4,7 +4,7 @@ import type { Page } from "@playwright/test";
 /**
  * Visual baselines of the CURRENT UI. They guard the upcoming 1:1 refactor and lib upgrade.
  * Stability measures: reducedMotion + animations "disabled" (see playwright.config.ts),
- * session intro skipped (see fixtures.ts), WebGL canvas removed from rendering, footer year masked.
+ * WebGL canvas removed from rendering, footer year masked.
  *
  * The star scene redraws every frame; under headless software GL that starves the main thread
  * and screenshots never settle. The model is stubbed with an empty glTF (see fixtures.ts) and the

@@ -87,14 +87,14 @@ test("contact wheel forwarding cancels once without passive-listener errors", as
   await page.goto("/en");
   await expect(page.locator("canvas")).toBeVisible();
   const canceled = await page
-    .getByRole("button", { name: "GitHub" })
-    .evaluate((button) => {
+    .getByRole("link", { name: "GitHub" })
+    .evaluate((link) => {
       const event = new WheelEvent("wheel", {
         bubbles: true,
         cancelable: true,
         deltaY: 40,
       });
-      button.dispatchEvent(event);
+      link.dispatchEvent(event);
       return event.defaultPrevented;
     });
   const landscapePageScroll = isMobile && (viewport?.height ?? 900) <= 560;

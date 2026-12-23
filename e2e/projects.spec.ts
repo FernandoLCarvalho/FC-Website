@@ -10,6 +10,12 @@ const COPY = Object.fromEntries(
   ]),
 );
 
+const NUTRIBUILDER_URL = {
+  en: "https://nutribuilder.com.br/en",
+  pt: "https://nutribuilder.com.br/",
+  es: "https://nutribuilder.com.br/es",
+} as const;
+
 test.describe("projects", () => {
   for (const locale of ["en", "pt", "es"] as const) {
     const copy = COPY[locale];
@@ -25,9 +31,9 @@ test.describe("projects", () => {
       await expect(projects.card.getByRole("heading", { level: 3 })).toHaveText("NutriBuilder");
       await expect(projects.image).toHaveAttribute("alt", copy.PROJECT_NUTRIBUILDER_IMAGE_ALT);
       await expect.poll(() => projects.image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
-      await expect(projects.image).toHaveAttribute("src", /projects%2Fnutribuilder\.webp/);
+      await expect(projects.image).toHaveAttribute("src", new RegExp(`projects%2Fnutribuilder-${locale}\\.webp`));
       await expect(projects.visitLink).toHaveText(copy.PROJECT_NUTRIBUILDER_VISIT);
-      await expect(projects.visitLink).toHaveAttribute("href", "https://nutribuilder.com.br/");
+      await expect(projects.visitLink).toHaveAttribute("href", NUTRIBUILDER_URL[locale]);
       await expect(projects.visitLink).toHaveAttribute("target", "_blank");
       await expect(projects.visitLink).toHaveAttribute("rel", "noopener noreferrer");
       await expect(projects.card.locator("time")).toHaveAttribute("datetime", "2026-10-07");

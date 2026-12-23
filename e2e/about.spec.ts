@@ -34,13 +34,27 @@ test.describe("about", () => {
       }
     }
   });
+});
 
-  test("shows the location fallback when no Maps key is configured", async ({
-    page,
-  }) => {
-    await expect(
-      page.getByText("Approximate location: Goiânia, Brazil."),
-    ).toBeVisible();
-    await expect(page.locator("iframe")).toHaveCount(0);
-  });
+test.describe("about location", () => {
+  for (const [locale, title, place, timeDifference] of [
+    ["en", "Location", "Goiânia, Brazil (UTC-3)", "1 to 2 hours ahead of New York, depending on the time of year."],
+    ["pt", "Localização", "Goiânia, Brasil (UTC-3)", "1 a 2 horas à frente de Nova York, dependendo da época do ano."],
+    ["es", "Ubicación", "Goiânia, Brasil (UTC-3)", "1 a 2 horas por delante de Nueva York, según la época del año."],
+  ] as const) {
+    test(`shows the place and time difference as text (${locale})`, async ({
+      page,
+    }) => {
+      await page.goto(`/${locale}/about`);
+      const location = page.locator("section").filter({
+        has: page.getByRole("heading", { level: 2, name: title }),
+      });
+
+      await expect(location.getByText(place)).toBeVisible();
+      await expect(location.getByText(timeDifference)).toBeVisible();
+      // The suite runs without a Maps key, so only the text is rendered.
+      await expect(page.locator("iframe")).toHaveCount(0);
+      await expect(location).not.toContainText(/API|key|chave|clave/i);
+    });
+  }
 });

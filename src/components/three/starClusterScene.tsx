@@ -30,8 +30,11 @@ function SceneLoadingProgress() {
     [gl],
   );
   return (
-    <Html center portal={portal}>
-      {progress.toFixed(1)}%
+    // Corner placement keeps the percentage clear of the hero text.
+    <Html fullscreen portal={portal} style={{ pointerEvents: "none" }}>
+      <span style={{ position: "absolute", right: 12, bottom: 8 }}>
+        {progress.toFixed(1)}%
+      </span>
     </Html>
   );
 }

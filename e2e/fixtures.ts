@@ -1,6 +1,5 @@
 import { test as base, expect } from "@playwright/test";
 
-const INTRO_STORAGE_KEY = "fc_intro_seen";
 const STAR_MODEL_URL = "**/glb/*.glb";
 
 // Valid but empty glTF: the 3D scene still mounts, without drawing 15k stars every frame.
@@ -27,11 +26,6 @@ export const test = base.extend<Fixtures & Options>({
   stubStarModel: [true, { option: true }],
 
   page: async ({ page, stubStarModel }, runFixture) => {
-    // The session intro overlay blocks the page for ~4.5s; mark it as already seen.
-    await page.addInitScript((key) => {
-      window.sessionStorage.setItem(key, "1");
-    }, INTRO_STORAGE_KEY);
-
     if (stubStarModel) {
       await page.route(STAR_MODEL_URL, (route) =>
         route.fulfill({ contentType: "model/gltf+json", body: EMPTY_GLTF }),

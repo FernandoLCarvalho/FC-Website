@@ -64,14 +64,6 @@
   box-shadow: 0 14px 28px rgba(0, 0, 0, 0.38);
 }
 
-.locationFallback {
-  margin: 18px auto 0;
-  color: var(--fc-color-text-muted);
-  font-family: var(--fc-font-body);
-  font-size: 1rem;
-  line-height: 1.5;
-}
-
 @media (max-width: 720px) {
   .profileIntro {
     grid-template-columns: 1fr;

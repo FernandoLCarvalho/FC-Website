@@ -1,7 +1,7 @@
 import type { ComponentPropsWithoutRef } from "react";
 import styles from "./styles.module.css";
 import type { ReactNode } from "react";
-import buttonStyles from "../button/styles.module.css";
+import contactStyles from "../contactLink/styles.module.css";
 
 export type ExternalLinkProps = ComponentPropsWithoutRef<"a"> & {
   href: string;
@@ -20,7 +20,7 @@ export default function ExternalLink({
 }: ExternalLinkProps) {
   const appearanceClass =
     appearance === "action"
-      ? `${buttonStyles.contact} ${styles.action}`
+      ? `${contactStyles.contact} ${styles.action}`
       : `${styles.link} ${styles.transitionFont}`;
   return (
     <a

@@ -1,6 +1,30 @@
 import { test, expect } from "./fixtures";
 import { HomePage } from "./pages/home-page";
 
+const CONTACT_COPY = [
+  {
+    locale: "en",
+    resume: "/resume/fernando-carvalho-resume-en.pdf",
+    labels: ["Resume", "LinkedIn", "GitHub", "Email", "WhatsApp"],
+    message: "Hi Fernando, I found your website and would like to talk.",
+    subject: "Hello from your website",
+  },
+  {
+    locale: "pt",
+    resume: "/resume/fernando-carvalho-curriculo-pt.pdf",
+    labels: ["Currículo", "LinkedIn", "GitHub", "Email", "WhatsApp"],
+    message: "Olá Fernando, encontrei seu site e gostaria de conversar.",
+    subject: "Contato pelo seu site",
+  },
+  {
+    locale: "es",
+    resume: "/resume/fernando-carvalho-resume-en.pdf",
+    labels: ["Currículum", "LinkedIn", "GitHub", "Email", "WhatsApp"],
+    message: "Hola Fernando, encontré tu sitio web y me gustaría conversar.",
+    subject: "Contacto desde tu sitio web",
+  },
+] as const;
+
 test.describe("home", () => {
   test("renders name, role and intro copy", async ({ page }) => {
     const home = new HomePage(page);
@@ -36,55 +60,81 @@ test.describe("home", () => {
     });
   });
 
-  test("shows the four contact buttons, all enabled", async ({ page }) => {
-    const home = new HomePage(page);
-    await home.goto();
-
-    for (const name of ["WhatsApp", "Email", "GitHub", "LinkedIn"]) {
-      await expect(home.contactButton(name)).toBeEnabled();
-    }
-  });
-
-  const contactLinks = [
-    { name: "WhatsApp", url: /^https:\/\/wa\.me\/5562999999999\?text=Hello/ },
-    {
-      name: "Email",
-      url: /^mailto:nando_carvalhoo@hotmail\.com\?subject=Software%20engineering%20opportunity$/,
-    },
-    { name: "GitHub", url: "https://github.com/FernandoLCarvalho" },
-    {
-      name: "LinkedIn",
-      url: "https://www.linkedin.com/in/fernandolcarvalho/",
-    },
-  ];
-
-  for (const { name, url } of contactLinks) {
-    test(`${name} button opens the contact link in a new tab`, async ({
+  for (const { locale, resume, labels, message, subject } of CONTACT_COPY) {
+    test(`contact actions are real links in order (${locale})`, async ({
       page,
     }) => {
       const home = new HomePage(page);
-      await home.goto();
+      await home.goto(locale);
 
-      // Intercept window.open so the test never leaves the app or hits external sites.
-      await page.evaluate(() => {
-        (window as unknown as { __opened: unknown[] }).__opened = [];
-        window.open = ((...args: unknown[]) => {
-          (window as unknown as { __opened: unknown[] }).__opened.push(args);
-          return null;
-        }) as typeof window.open;
-      });
-
-      await home.contactButton(name).click();
-
-      const opened = await page.evaluate(
-        () => (window as unknown as { __opened: unknown[][] }).__opened,
-      );
-      expect(opened).toHaveLength(1);
-      const [href, target, features] = opened[0] as [string, string, string];
-      if (typeof url === "string") expect(href).toBe(url);
-      else expect(href).toMatch(url);
-      expect(target).toBe("_blank");
-      expect(features).toBe("noopener,noreferrer");
+      await expect(home.contactLinks).toHaveText(labels);
+      const hrefs = [
+        resume,
+        "https://www.linkedin.com/in/fernandolcarvalho/",
+        "https://github.com/FernandoLCarvalho",
+        `mailto:nando_carvalhoo@hotmail.com?subject=${encodeURIComponent(subject)}`,
+        `https://wa.me/5562999999999?text=${encodeURIComponent(message)}`,
+      ];
+      for (const [index, href] of hrefs.entries()) {
+        const link = home.contactLinks.nth(index);
+        await expect(link).toHaveAttribute("href", href);
+        if (href.startsWith("https://")) {
+          await expect(link).toHaveAttribute("target", "_blank");
+          await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+        } else {
+          await expect(link).not.toHaveAttribute("target");
+        }
+      }
     });
   }
+
+  for (const path of ["/", "/en", "/pt", "/es"]) {
+    test(`server HTML is readable and clickable without an intro on ${path}`, async ({
+      page,
+    }) => {
+      await page.emulateMedia({ reducedMotion: "no-preference" });
+      // Keep the server HTML, but prevent React from hydrating.
+      await page.route("**/_next/**/*.js*", (route) => route.abort());
+      await page.goto(path);
+      const home = new HomePage(page);
+
+      await expect(page.locator("[data-intro-overlay]")).toHaveCount(0);
+      await expect(home.heading).toBeVisible();
+      await expect(home.contactLinks).toHaveCount(5);
+      for (const link of await home.contactLinks.all()) {
+        // A trial click fails when something else covers the link.
+        await link.click({ trial: true });
+      }
+    });
+  }
+
+  test("the 3D scene loads behind the text without moving it", async ({
+    page,
+  }) => {
+    let releaseModel = () => {};
+    const modelHeld = new Promise<void>((resolve) => {
+      releaseModel = resolve;
+    });
+    await page.route("**/glb/*.glb", async (route) => {
+      await modelHeld;
+      await route.fallback();
+    });
+    const home = new HomePage(page);
+    const modelResponse = page.waitForResponse(/\/glb\/.*\.glb/);
+    await page.goto("/en", { waitUntil: "domcontentloaded" });
+    await expect(home.canvas).toBeAttached();
+    await page.evaluate(() => document.fonts.ready);
+    const boxes = () =>
+      Promise.all([
+        home.heading.boundingBox(),
+        home.contactLink("Resume").boundingBox(),
+      ]);
+    const before = await boxes();
+
+    releaseModel();
+    await modelResponse;
+    await expect(home.canvas.locator("..").getByText(/%$/)).toHaveCount(0);
+
+    expect(await boxes()).toEqual(before);
+  });
 });

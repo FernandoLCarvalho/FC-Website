@@ -1,6 +1,15 @@
+import type { Locale } from "@/utils/i18n/locale";
+
 const DEFAULT_CONTACT_EMAIL = "nando_carvalhoo@hotmail.com";
 const DEFAULT_GITHUB_URL = "https://github.com/FernandoLCarvalho";
 const DEFAULT_LINKEDIN_URL = "https://www.linkedin.com/in/fernandolcarvalho/";
+
+const RESUME_EN_PATH = "/resume/fernando-carvalho-resume-en.pdf";
+const RESUME_PT_PATH = "/resume/fernando-carvalho-curriculo-pt.pdf";
+
+export function resumePath(locale: Locale) {
+  return locale === "pt" ? RESUME_PT_PATH : RESUME_EN_PATH;
+}
 
 function publicEnvValue(value: string | undefined) {
   const normalizedValue = value?.trim();

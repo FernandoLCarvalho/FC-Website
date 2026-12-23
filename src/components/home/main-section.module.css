@@ -151,6 +151,10 @@
     max-width: 420px;
     margin: var(--fc-space-8) 0 34px;
   }
+
+  .contactActions > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
 }
 
 @media (orientation: landscape) and (max-height: 560px) and (pointer: coarse) {

@@ -14,7 +14,11 @@ export class HomePage {
     await this.page.goto(`/${locale}`);
   }
 
-  contactButton(name: string | RegExp) {
-    return this.page.getByRole("button", { name });
+  get contactLinks() {
+    return this.page.getByRole("main").getByRole("link");
+  }
+
+  contactLink(name: string | RegExp) {
+    return this.page.getByRole("main").getByRole("link", { name });
   }
 }

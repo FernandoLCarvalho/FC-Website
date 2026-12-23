@@ -6,9 +6,9 @@ export interface LocationSectionProps {
   mapUrl: string | null;
   labels: {
     title: string;
-    description: string;
+    place: string;
+    timeDifference: string;
     mapTitle: string;
-    fallback: string;
   };
 }
 
@@ -21,8 +21,9 @@ export default function LocationSection({
       <SectionTitle as="h2" variant="section">
         {labels.title}
       </SectionTitle>
-      <p className={styles.mapDescription}>{labels.description}</p>
-      {mapUrl ? (
+      <p className={styles.mapDescription}>{labels.place}</p>
+      <p className={styles.mapDescription}>{labels.timeDifference}</p>
+      {mapUrl && (
         <iframe
           src={mapUrl}
           className={styles.map}
@@ -30,8 +31,6 @@ export default function LocationSection({
           allowFullScreen
           loading="lazy"
         />
-      ) : (
-        <p className={styles.locationFallback}>{labels.fallback}</p>
       )}
     </ContentSection>
   );

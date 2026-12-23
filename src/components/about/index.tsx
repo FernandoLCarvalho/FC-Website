@@ -71,10 +71,10 @@ export default async function AboutView() {
       <LocationSection
         mapUrl={currentLocationMapUrl}
         labels={{
-          title: t("CURRENTLY"),
-          description: t("LOCATION_API_DESCRIPTION"),
+          title: t("LOCATION_TITLE"),
+          place: t("LOCATION_PLACE"),
+          timeDifference: t("LOCATION_TIME_DIFFERENCE"),
           mapTitle: t("LOCATION_MAP_TITLE"),
-          fallback: t("LOCATION_FALLBACK"),
         }}
       />
     </PageContainer>

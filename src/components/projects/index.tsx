@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { getTranslations } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import { NUTRIBUILDER } from "@/constants/projects";
 import PageContainer from "@components/ui/pageContainer";
 import ContentSection from "@components/ui/contentSection";
@@ -13,6 +13,7 @@ import styles from "./styles.module.css";
 
 export default async function ProjectsView() {
   const t = await getTranslations();
+  const nutribuilder = NUTRIBUILDER.localized[await getLocale()];
 
   return (
     <PageContainer>
@@ -30,7 +31,7 @@ export default async function ProjectsView() {
         <CardGrid>
           <Card aria-labelledby="nutribuilder-title">
             <Image
-              src={NUTRIBUILDER.image}
+              src={nutribuilder.image}
               alt={t("PROJECT_NUTRIBUILDER_IMAGE_ALT")}
               width={1200}
               height={750}
@@ -65,7 +66,7 @@ export default async function ProjectsView() {
               ]}
             />
             <ExternalLink
-              href={NUTRIBUILDER.url}
+              href={nutribuilder.url}
               appearance="action"
               className={styles.link}
             >

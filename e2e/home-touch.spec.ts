@@ -1,7 +1,7 @@
 import { test, expect } from "./fixtures";
 import { HomePage } from "./pages/home-page";
 
-test("landscape touch swipe reveals the home contact buttons", async ({
+test("landscape touch swipe reveals the home contact links", async ({
   page,
   context,
   isMobile,
@@ -19,8 +19,8 @@ test("landscape touch swipe reveals the home contact buttons", async ({
   // Wait for OrbitControls to connect: its touch-action is what blocked native swipes.
   await expect(home.canvas.locator("xpath=../..")).toHaveCSS("touch-action", "none");
   const hero = home.heading.locator("xpath=ancestor::section");
-  const contacts = ["WhatsApp", "Email", "GitHub", "LinkedIn"];
-  await expect(home.contactButton("GitHub")).not.toBeInViewport({ ratio: 1 });
+  const contacts = ["Resume", "LinkedIn", "GitHub", "Email", "WhatsApp"];
+  await expect(home.contactLink("GitHub")).not.toBeInViewport({ ratio: 1 });
   const scrollPosition = () => hero.evaluate((section) => window.scrollY + section.scrollTop);
   const initialScroll = await scrollPosition();
   const box = await home.canvas.boundingBox();
@@ -63,8 +63,7 @@ test("landscape touch swipe reveals the home contact buttons", async ({
   await expect.poll(scrollPosition)
     .toBeGreaterThan(initialScroll + 20);
   for (const name of contacts) {
-    await expect(home.contactButton(name)).toBeInViewport({ ratio: 1 });
-    await expect(home.contactButton(name)).toBeEnabled();
+    await expect(home.contactLink(name)).toBeInViewport({ ratio: 1 });
   }
   // Rotating back to portrait restores the original interactive canvas policy.
   await page.setViewportSize({ width: viewport!.height, height: viewport!.width });
