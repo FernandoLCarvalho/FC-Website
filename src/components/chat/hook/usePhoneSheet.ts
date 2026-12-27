@@ -1,6 +1,9 @@
 import { useLayoutEffect, useRef } from "react";
 import { DESKTOP_NAV_MEDIA_QUERY } from "@/constants/navigation";
 
+/** More than any browser toolbar takes, less than any on-screen keyboard. */
+const MIN_KEYBOARD_HEIGHT = 150;
+
 /** Fills the visible area below the site header, down to the on-screen keyboard. */
 function fitBelowHeader(sheet: HTMLElement) {
   const header = document.querySelector("header");
@@ -8,16 +11,23 @@ function fitBelowHeader(sheet: HTMLElement) {
 
   const fit = () => {
     const headerBottom = header?.getBoundingClientRect().bottom ?? 0;
-    const top = Math.max(0, headerBottom, viewport?.offsetTop ?? 0);
+    const visibleTop = Math.max(0, viewport?.offsetTop ?? 0);
+    const top = Math.max(headerBottom, visibleTop);
     sheet.style.setProperty("--sheet-top", `${top}px`);
+    sheet.toggleAttribute("data-header-hidden", headerBottom <= visibleTop);
 
     // A pinch zoom also shrinks the visual viewport; the CSS height is right then.
-    if (viewport && viewport.scale <= 1.01) {
-      const height = viewport.offsetTop + viewport.height - top;
+    const visible = viewport && viewport.scale <= 1.01 ? viewport : null;
+    if (visible) {
+      const height = visible.offsetTop + visible.height - top;
       sheet.style.setProperty("--sheet-height", `${height}px`);
     } else {
       sheet.style.removeProperty("--sheet-height");
     }
+    const hiddenHeight = visible
+      ? document.documentElement.clientHeight - visible.height
+      : 0;
+    sheet.toggleAttribute("data-keyboard", hiddenHeight > MIN_KEYBOARD_HEIGHT);
   };
 
   fit();
@@ -31,6 +41,8 @@ function fitBelowHeader(sheet: HTMLElement) {
 
   return () => {
     headerSize.disconnect();
+    sheet.removeAttribute("data-header-hidden");
+    sheet.removeAttribute("data-keyboard");
     targets.forEach((target) => {
       target?.removeEventListener("resize", fit);
       target?.removeEventListener("scroll", fit);

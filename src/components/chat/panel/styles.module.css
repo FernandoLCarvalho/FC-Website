@@ -87,17 +87,17 @@
     border: 0;
     border-radius: 0;
     box-shadow: none;
-    container-type: size;
+  }
+
+  /* Safari shows the page behind the status bar when the header is scrolled away. */
+  .panel[data-header-hidden] {
+    box-shadow: 0 -120px 0 rgb(5, 10, 18);
   }
 }
 
-/* The keyboard shrinks the sheet but not the screen: leave room for messages. */
-@media (min-height: 421px) {
-  @container (max-height: 360px) {
-    .privacy {
-      display: none;
-    }
-  }
+/* Leaves room for the messages above the on-screen keyboard. */
+.panel[data-keyboard] .privacy {
+  display: none;
 }
 
 /* Too low for a fixed header and footer: the whole panel scrolls. */

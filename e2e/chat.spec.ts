@@ -590,26 +590,63 @@ for (const { size, width, gap } of [
   });
 }
 
-test("the sheet ends at the on-screen keyboard", async ({ page }) => {
-  await page.setViewportSize({ width: 393, height: 660 });
+/** iOS shrinks and moves only the visual viewport. */
+async function setVisualViewport(page: Page, height: number, offsetTop: number) {
+  await page.evaluate(
+    (values) => {
+      const viewport = window.visualViewport!;
+      for (const [name, value] of Object.entries(values)) {
+        Object.defineProperty(viewport, name, { value, configurable: true });
+      }
+      viewport.dispatchEvent(new Event("resize"));
+    },
+    { height, offsetTop },
+  );
+}
+
+test("the sheet makes room for the on-screen keyboard", async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 720 });
   await page.goto("/en/about");
-  const { dialog, input, log, open } = chat(page);
+  const { dialog, input, answer, chips, open } = chat(page);
+  const privacy = dialog.getByText(COPY.en.CHAT_PRIVACY);
+  const email = dialog.getByRole("link", { name: "Email" });
+  const shadow = () => dialog.evaluate((el) => getComputedStyle(el).boxShadow);
+  await open();
+  await chips.filter({ hasText: en.suggestions.overview }).click();
+  await chips.filter({ hasText: en.suggestions.location }).click();
+  await expect(privacy).toBeVisible();
+
+  // Header still visible: nothing may be painted behind it.
+  await setVisualViewport(page, 435, 0);
+  await expectSheet(page, { width: 393, height: 435 });
+  expect(await shadow()).toBe("none");
+  await expect(privacy).toBeHidden();
+  await expect(email).toBeHidden();
+
+  // Safari pans the header away: the background continues above the sheet.
+  await setVisualViewport(page, 385, 120);
+  await expect.poll(async () => (await edges(dialog)).top).toBeCloseTo(120, 0);
+  expect((await edges(dialog)).bottom).toBeCloseTo(505, 0);
+  expect((await edges(input)).bottom).toBeLessThanOrEqual(505);
+  expect(await shadow()).toContain("0px -120px 0px 0px");
+  await expect(privacy).toBeHidden();
+  await expect(answer(en.suggestions.location)).toBeInViewport({ ratio: 1 });
+
+  await setVisualViewport(page, 720, 0);
+  await expectSheet(page, { width: 393, height: 720 });
+  expect(await shadow()).toBe("none");
+  await expect(privacy).toBeVisible();
+  await expect(email).toBeVisible();
+});
+
+test("a short screen without a keyboard keeps the contacts", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 400 });
+  await page.goto("/en/about");
+  const { dialog, open } = chat(page);
   await open();
 
-  // iOS shrinks and moves only the visual viewport.
-  await page.evaluate(() => {
-    const viewport = window.visualViewport!;
-    Object.defineProperty(viewport, "height", { value: 324 });
-    Object.defineProperty(viewport, "offsetTop", { value: 120 });
-    viewport.dispatchEvent(new Event("resize"));
-  });
-
-  await expect.poll(async () => (await edges(dialog)).bottom).toBeCloseTo(444, 0);
-  expect((await edges(dialog)).top).toBeCloseTo(120, 0);
-  expect((await edges(input)).bottom).toBeLessThanOrEqual(444);
-  await expect(log).toBeInViewport();
-  await expect(dialog.getByText(COPY.en.CHAT_PRIVACY)).toBeHidden();
-  await expect(dialog.getByRole("link", { name: "Email" })).toBeHidden();
+  await expect(dialog.getByText(COPY.en.CHAT_PRIVACY)).toBeVisible();
+  await dialog.getByRole("link", { name: "Email" }).click({ trial: true });
 });
 
 test("the sheet and the menu drawer suspend the page independently", async ({

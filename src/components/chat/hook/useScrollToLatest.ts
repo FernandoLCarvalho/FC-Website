@@ -11,12 +11,24 @@ export function useScrollToLatest(exchanges: readonly unknown[]) {
     ).at(-1);
     if (!log || !latest) return;
 
-    // On very low screens the panel scrolls instead of the log.
-    for (const scroller of [log, log.parentElement!]) {
-      scroller.scrollTop +=
-        latest.getBoundingClientRect().top -
-        scroller.getBoundingClientRect().top;
-    }
+    const showLatest = () => {
+      // On very low screens the panel scrolls instead of the log.
+      for (const scroller of [log, log.parentElement!]) {
+        scroller.scrollTop +=
+          latest.getBoundingClientRect().top -
+          scroller.getBoundingClientRect().top;
+      }
+    };
+    showLatest();
+
+    // The on-screen keyboard can push the latest question out of view.
+    let height = log.clientHeight;
+    const logSize = new ResizeObserver(() => {
+      if (log.clientHeight < height) showLatest();
+      height = log.clientHeight;
+    });
+    logSize.observe(log);
+    return () => logSize.disconnect();
   }, [exchanges]);
 
   return ref;

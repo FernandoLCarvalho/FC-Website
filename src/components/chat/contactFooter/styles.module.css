@@ -20,13 +20,9 @@
   font-size: 0.8rem;
 }
 
-/* Same rule as the privacy text: the keyboard is open. */
-@media (min-height: 421px) {
-  @container (max-height: 360px) {
-    .footer {
-      display: none;
-    }
-  }
+/* Set by the chat panel while the on-screen keyboard is open. */
+[data-keyboard] .footer {
+  display: none;
 }
 
 @media (max-height: 560px) {
