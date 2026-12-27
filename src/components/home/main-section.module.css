@@ -158,6 +158,20 @@
   }
 }
 
+/* Short phones: side room for the chat launcher, at any scroll position. */
+@media (max-width: 555px) and (max-height: 760px) {
+  .contactActions {
+    grid-template-columns: repeat(auto-fit, minmax(116px, 1fr));
+    gap: var(--fc-space-2);
+    max-width: calc(100vw - 116px);
+  }
+
+  .contactActions > a {
+    gap: 6px;
+    padding: 0 6px;
+  }
+}
+
 @media (orientation: landscape) and (max-height: 560px) and (pointer: coarse) {
   .section {
     align-items: center;

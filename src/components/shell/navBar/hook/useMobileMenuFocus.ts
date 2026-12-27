@@ -13,7 +13,9 @@ export function useMobileMenuFocus(
     if (!open || !rendered || !drawer) return;
     const trigger = triggerRef.current;
     const background = Array.from(
-      document.querySelectorAll<HTMLElement>("main, footer, header > *"),
+      document.querySelectorAll<HTMLElement>(
+        "main, footer, header > *, [data-chat-root]",
+      ),
     ).filter(
       (element) =>
         element !== drawer &&

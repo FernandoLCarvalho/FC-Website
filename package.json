@@ -12,6 +12,7 @@
     "test:e2e": "node scripts/run-e2e.mjs",
     "test:e2e:headed": "HEADED=1 playwright test --headed",
     "test:e2e:update": "playwright test --update-snapshots",
+    "test:unit": "playwright test -c playwright.unit.config.ts",
     "typecheck": "tsc --noEmit",
     "storybook": "storybook dev -p 6006 --host 127.0.0.1",
     "build-storybook": "storybook build"

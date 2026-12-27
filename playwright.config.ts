@@ -74,9 +74,12 @@ export default defineConfig({
     env: {
       // Pin the env-driven UI so the suite and the visual baselines are deterministic:
       // WhatsApp enabled (fake number) and no Google Maps key (about page shows the text fallback).
+      // The chat matches keywords locally: no key and no outside calls.
       NEXT_PUBLIC_PHONE_NUMBER: "5562999999999",
       NEXT_PUBLIC_API_KEY: "",
       NEXT_PUBLIC_SITE_URL: "",
+      CHAT_PROVIDER: "offline",
+      TYPESAFE_API_KEY: "",
     },
   },
 });
