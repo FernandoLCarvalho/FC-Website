@@ -61,14 +61,18 @@ test("sends one pinned request with the three questions", async () => {
   );
 });
 
-test("adds the previous question only when there is one", async () => {
+test("adds the previous question and topic only when there are any", async () => {
   const { calls, send } = fakeFetch(ok(ANSWERS));
   const selector = createJevSelector({ apiKey: "test-key", fetch: send });
 
   await selector.select({ question: "And the back end?" });
-  await selector.select({ question: "And the back end?", previousQuestion: "Stack?" });
+  await selector.select({ question: "And the back end?", previous: { question: "Stack?" } });
+  await selector.select({
+    question: "And the back end?",
+    previous: { question: "Stack?", topic: "stack" },
+  });
 
-  const [alone, followUp] = calls.map(({ init }) => JSON.parse(String(init.body)));
+  const [alone, followUp, withTopic] = calls.map(({ init }) => JSON.parse(String(init.body)));
   expect(Object.keys(alone.state)).toEqual(["context", "question"]);
   expect(alone.questions.topic.instructions).toBe("Which topic does `question` ask about?");
   expect(Object.keys(followUp.state)).toEqual(["context", "previous_question", "question"]);
@@ -78,6 +82,12 @@ test("adds the previous question only when there is one", async () => {
   );
   expect(followUp.questions.fits).toEqual(alone.questions.fits);
   expect(followUp.questions.two).toEqual(alone.questions.two);
+
+  expect(Object.keys(withTopic.state)).toEqual(["context", "previous_question", "previous_topic", "question"]);
+  expect(withTopic.state.previous_topic).toBe("stack: technologies and tools in general");
+  expect(withTopic.questions.topic.instructions).toBe(
+    "Which topic does `question` ask about? If it only makes sense as a follow-up, read it together with `previous_question` and `previous_topic`, the topic just answered; otherwise ignore both.",
+  );
 });
 
 const MALFORMED: Record<string, Response> = {

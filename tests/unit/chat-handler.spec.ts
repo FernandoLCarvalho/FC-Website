@@ -82,21 +82,39 @@ test("accepts 300 characters of multi-byte text", async () => {
   expect((await handler()(request(body))).status).toBe(200);
 });
 
-test("passes on a valid previous question and ignores an invalid one", async () => {
-  const seen: (string | undefined)[] = [];
+test("passes on a valid previous exchange and drops anything invalid", async () => {
+  const seen: unknown[] = [];
   const handle = handler({
     select: async (query) => {
-      seen.push(query.previousQuestion);
+      seen.push(query.previous);
       return offlineSelector.select(query);
     },
   });
+  const long = "€".repeat(300);
+  const cases = [
+    { previousQuestion: "  Stack? ", previousTopic: "stack" },
+    { previousQuestion: long, previousTopic: "nonsense" },
+    { previousQuestion: "Stack?", previousTopic: "unknown" },
+    { previousTopic: "stack" },
+    { previousQuestion: "  ", previousTopic: "stack" },
+    { previousQuestion: 3 },
+    { previousQuestion: "a".repeat(301) },
+  ];
 
-  for (const previousQuestion of ["  Stack? ", "€".repeat(300), undefined, "  ", 3, "a".repeat(301)]) {
-    const body = JSON.stringify({ question: "€".repeat(300), previousQuestion });
+  for (const extra of cases) {
+    const body = JSON.stringify({ question: long, ...extra });
     expect((await handle(request(body))).status).toBe(200);
   }
 
-  expect(seen).toEqual(["Stack?", "€".repeat(300), undefined, undefined, undefined, undefined]);
+  expect(seen).toEqual([
+    { question: "Stack?", topic: "stack" },
+    { question: long, topic: undefined },
+    { question: "Stack?", topic: undefined },
+    undefined,
+    undefined,
+    undefined,
+    undefined,
+  ]);
 });
 
 test("limits each visitor to 10 requests per 10 minutes", async () => {

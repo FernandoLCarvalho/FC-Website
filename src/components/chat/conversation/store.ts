@@ -52,13 +52,25 @@ export function answerSuggestion(topic: SuggestedTopicId) {
 }
 
 /** The locale gives a tapped suggestion the text the visitor read. */
-export async function askQuestion(question: string, locale: Locale) {
+function previousExchange(locale: Locale) {
   const last = exchanges.at(-1);
-  const previousQuestion = last?.suggestion
+  if (!last) return undefined;
+
+  const question = last.suggestion
     ? chatContent[locale].suggestions[last.suggestion]
-    : last?.question;
+    : last.question!;
+  const topic = last.reply?.topics[0];
+
+  return {
+    question,
+    topic: topic === "unknown" || topic === "unavailable" ? undefined : topic,
+  };
+}
+
+export async function askQuestion(question: string, locale: Locale) {
+  const previous = previousExchange(locale);
   const id = append({ question, reply: null });
-  const reply = await requestReply(question, previousQuestion);
+  const reply = await requestReply(question, previous);
 
   publish(
     exchanges.map((exchange) =>

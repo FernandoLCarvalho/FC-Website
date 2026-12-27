@@ -11,8 +11,8 @@ export type Selection = {
 
 export type Query = {
   question: string;
-  /** The visitor's last question, only to understand a follow-up. */
-  previousQuestion?: string;
+  /** The last exchange, only to understand a follow-up. */
+  previous?: { question: string; topic?: TopicId };
 };
 
 /** Port: reads a question and rates the approved topics. It never writes text. */

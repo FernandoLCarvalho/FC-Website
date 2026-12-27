@@ -1,6 +1,6 @@
 import type { AnswerSelector } from "../domain/answerSelector";
 import { decideReply } from "../domain/decideReply";
-import { parseQuestion } from "../domain/validate";
+import { parsePrevious, parseQuestion } from "../domain/validate";
 import { isJson, isSameOrigin, readBody, visitorKey } from "./guards";
 import type { RateLimiter } from "./rateLimiter";
 
@@ -40,18 +40,13 @@ export function createChatHandler({
     const question = parseQuestion(body?.question);
     if (!question) return fail(400);
 
-    // Only helps with follow-ups, so an invalid one is dropped.
-    const previousQuestion =
-      parseQuestion(body?.previousQuestion) ?? undefined;
+    const previous = parsePrevious(body?.previousQuestion, body?.previousTopic);
 
     const selector = getSelector();
     if (!selector) return fail(503);
 
     try {
-      const selection = await selector.select({
-        question,
-        previousQuestion,
-      });
+      const selection = await selector.select({ question, previous });
       const reply = decideReply(selection);
       return Response.json(reply, { headers: HEADERS });
     } catch {
