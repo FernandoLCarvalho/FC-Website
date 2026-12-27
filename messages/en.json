@@ -105,6 +105,6 @@
   "CHAT_INPUT": "Your question",
   "CHAT_SEND": "Send",
   "CHAT_TYPING": "Looking for the answer",
-  "CHAT_PRIVACY": "An AI service reads your question to find the answer. This site does not store it. Please don't include personal data.",
+  "CHAT_PRIVACY": "An AI service reads your questions to find the answers. This site does not store them. Please don't include personal data.",
   "CHAT_TALK": "Talk to Fernando"
 }

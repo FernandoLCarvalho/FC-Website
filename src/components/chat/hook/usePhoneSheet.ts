@@ -11,13 +11,13 @@ function fitBelowHeader(sheet: HTMLElement) {
 
   const fit = () => {
     const headerBottom = header?.getBoundingClientRect().bottom ?? 0;
-    const visibleTop = Math.max(0, viewport?.offsetTop ?? 0);
+    // A pinch zoom also shrinks and moves the visual viewport: ignore it then.
+    const visible = viewport && viewport.scale <= 1.01 ? viewport : null;
+    const visibleTop = Math.max(0, visible?.offsetTop ?? 0);
     const top = Math.max(headerBottom, visibleTop);
     sheet.style.setProperty("--sheet-top", `${top}px`);
     sheet.toggleAttribute("data-header-hidden", headerBottom <= visibleTop);
 
-    // A pinch zoom also shrinks the visual viewport; the CSS height is right then.
-    const visible = viewport && viewport.scale <= 1.01 ? viewport : null;
     if (visible) {
       const height = visible.offsetTop + visible.height - top;
       sheet.style.setProperty("--sheet-height", `${height}px`);

@@ -15,6 +15,7 @@ import {
   setIsOpen,
   subscribe,
 } from "./conversation/openState";
+import { useCloseOnPageChange } from "./hook/useCloseOnPageChange";
 import ChatLauncher from "./launcher";
 import PanelBoundary from "./panelBoundary";
 
@@ -29,6 +30,7 @@ export default function ChatWidget() {
   const [ChatPanel, setChatPanel] = useState(createPanel);
   const launcherRef = useRef<HTMLButtonElement>(null);
   const panelId = useId();
+  useCloseOnPageChange();
 
   const open = () => {
     setOpenedHere(true);

@@ -305,7 +305,14 @@ test("works with the keyboard only", async ({ page }) => {
   await page.keyboard.press("Enter");
   await expect(answer(en.answers.back_end)).toBeVisible();
 
-  await tabTo(page, chips.filter({ hasText: en.suggestions.location }), "Shift+Tab");
+  // Sending moved the focus to the dialog on touch devices: the chips come next.
+  const towardsChips = (await isTouchDevice(page)) ? "Tab" : "Shift+Tab";
+  await expectEntryFocused();
+  await tabTo(
+    page,
+    chips.filter({ hasText: en.suggestions.location }),
+    towardsChips,
+  );
   await page.keyboard.press("Space");
   await expect(answer(en.answers.location)).toBeVisible();
   await expectEntryFocused();
@@ -326,9 +333,14 @@ test("keeps the conversation across pages and languages until a reload", async (
   await english.open();
   await english.chips.first().click();
 
-  if ((viewport?.width ?? 0) < 640) await nav.hamburger.click();
+  const isPhone = (viewport?.width ?? 0) < 640;
+  if (isPhone) await nav.hamburger.click();
   await nav.link("About me").click();
   await expect(page).toHaveURL(/\/en\/about$/);
+  if (isPhone) {
+    await expect(english.dialog).toHaveCount(0);
+    await english.open();
+  }
   await expect(english.answer(en.answers.overview)).toBeVisible();
 
   await nav.selectLocale("pt");
@@ -529,9 +541,13 @@ function edges(target: Locator) {
 }
 
 /** Full width, from the visible bottom edge of the header to the screen bottom. */
-async function expectSheet(page: Page, { width, height }: Size) {
+async function expectSheet(
+  page: Page,
+  { width, height }: Size,
+  locale: LocaleCode = "en",
+) {
   await expect(async () => {
-    const sheet = await edges(chat(page).dialog);
+    const sheet = await edges(chat(page, locale).dialog);
     const header = await edges(page.getByRole("banner"));
     const offsets = [
       sheet.left,
@@ -610,7 +626,12 @@ for (const { size, width, gap } of [
 }
 
 /** iOS shrinks and moves only the visual viewport. */
-async function setVisualViewport(page: Page, height: number, offsetTop: number) {
+async function setVisualViewport(
+  page: Page,
+  height: number,
+  offsetTop: number,
+  scale = 1,
+) {
   await page.evaluate(
     (values) => {
       const viewport = window.visualViewport!;
@@ -619,7 +640,7 @@ async function setVisualViewport(page: Page, height: number, offsetTop: number) 
       }
       viewport.dispatchEvent(new Event("resize"));
     },
-    { height, offsetTop },
+    { height, offsetTop, scale },
   );
 }
 
@@ -656,6 +677,67 @@ test("the sheet makes room for the on-screen keyboard", async ({ page }) => {
   expect(await shadow()).toBe("none");
   await expect(privacy).toBeVisible();
   await expect(email).toBeVisible();
+});
+
+test("sending on a touch device closes the keyboard and shows the contacts", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 393, height: 720 });
+  await page.goto("/en/about");
+  test.skip(!(await isTouchDevice(page)), "touch devices only");
+  const { dialog, input, answer, open, ask } = chat(page);
+  const email = dialog.getByRole("link", { name: "Email" });
+  await open();
+  await input.focus();
+  await setVisualViewport(page, 385, 0);
+  await expect(email).toBeHidden();
+
+  await ask(QUESTIONS.en.sensitive);
+  await expect(input).not.toBeFocused();
+  await expect(dialog).toBeFocused();
+  // The device closes the keyboard when the input loses focus.
+  await setVisualViewport(page, 720, 0);
+  await expect(answer(en.answers.salary)).toBeInViewport();
+  await email.click({ trial: true });
+});
+
+test("a pinch zoom does not move the sheet", async ({ page }) => {
+  await page.setViewportSize(PHONE);
+  await page.goto("/en/about");
+  const { dialog, open } = chat(page);
+  await open();
+  await expectSheet(page, PHONE);
+
+  await setVisualViewport(page, PHONE.height / 2, 200, 2);
+  await expectSheet(page, PHONE);
+  await expect(dialog.getByText(COPY.en.CHAT_PRIVACY)).toBeVisible();
+});
+
+test("on phones the sheet closes on another page, not on a language switch", async ({
+  page,
+}) => {
+  await page.setViewportSize(PHONE);
+  await page.goto("/en");
+  const nav = new NavBar(page);
+  const english = chat(page);
+  await english.open();
+  await english.chips.filter({ hasText: en.suggestions.stack }).click();
+
+  await nav.hamburger.click();
+  await nav.link("About me").click();
+  await expect(page).toHaveURL(/\/en\/about$/);
+  await expect(english.dialog).toHaveCount(0);
+  await expect(english.launcher).toBeVisible();
+  await expect(english.launcher).not.toBeFocused();
+  await expect(page.getByRole("heading", { level: 1 })).toBeInViewport();
+  await expect(page.locator("[data-page-content]")).not.toHaveAttribute("inert");
+  expect(await scrollTop(page)).toBe(0);
+
+  await english.open();
+  await expect(english.answer(en.answers.stack)).toBeVisible();
+  await nav.selectLocale("pt");
+  await expect(chat(page, "pt").answer(pt.answers.stack)).toBeVisible();
+  await expectSheet(page, PHONE, "pt");
 });
 
 test("a short screen without a keyboard keeps the contacts", async ({ page }) => {

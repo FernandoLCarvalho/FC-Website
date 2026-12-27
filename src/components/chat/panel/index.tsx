@@ -55,6 +55,12 @@ export default function ChatPanel({
     onClose();
   };
 
+  const handleQuestion = (question: string) => {
+    ask(question);
+    // On touch devices this closes the keyboard, which hides the contacts.
+    focusPanel();
+  };
+
   const handleSuggestion = (topic: SuggestedTopicId) => {
     suggest(topic);
     // The tapped chip disappears; keep focus inside the panel.
@@ -85,7 +91,11 @@ export default function ChatPanel({
         <Suggestions used={usedSuggestions} onSelect={handleSuggestion} />
       </div>
 
-      <Composer inputRef={inputRef} isPending={isPending} onSubmit={ask} />
+      <Composer
+        inputRef={inputRef}
+        isPending={isPending}
+        onSubmit={handleQuestion}
+      />
       <p className={styles.privacy}>{t("CHAT_PRIVACY")}</p>
       <ContactFooter />
     </div>

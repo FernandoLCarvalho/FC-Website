@@ -19,8 +19,10 @@ export default function Composer({
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
-    inputRef.current?.focus();
-    if (!canSend) return;
+    if (!canSend) {
+      inputRef.current?.focus();
+      return;
+    }
     onSubmit(question);
     setDraft("");
   };

@@ -59,7 +59,7 @@ All are optional. Put them in `.env.local`. The `NEXT_PUBLIC_` prefix means **th
 
 ## Chat
 
-Visitors type a question or tap a suggestion. A model reads the question and picks among answers written in `src/chat/content/`; it never writes text that visitors see. `POST /api/chat` returns only topic ids: the browser already has the texts and shows them in the language selected on the site. Suggestions are answered in the browser, with no request.
+Visitors type a question or tap a suggestion. A model reads the question and picks among answers written in `src/chat/content/`; it never writes text that visitors see. `POST /api/chat` returns only topic ids: the browser already has the texts and shows them in the language selected on the site. Suggestions are answered in the browser, with no request. The previous question and its topic are sent along with each new question, so follow-ups are understood; nothing is stored.
 
 These are **server** variables. Do not give them the `NEXT_PUBLIC_` prefix.
 
