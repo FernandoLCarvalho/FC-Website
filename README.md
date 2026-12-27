@@ -65,10 +65,10 @@ These are **server** variables. Do not give them the `NEXT_PUBLIC_` prefix.
 
 | Name | Purpose | When missing |
 | --- | --- | --- |
-| `CHAT_PROVIDER` | `jev` or `offline` (keyword matching) | `jev` when there is a key, otherwise `offline` |
-| `TYPESAFE_API_KEY` | TypeSafe key for the Jev model | `offline` is used |
+| `CHAT_PROVIDER` | `jev` or `offline` (keyword matching) | `jev` |
+| `TYPESAFE_API_KEY` | TypeSafe key for the Jev model | Free questions are off, unless `CHAT_PROVIDER` is `offline` |
 
-Any other `CHAT_PROVIDER` value, or `jev` without a key, turns free questions off: the chat says so, and suggestions and contacts keep working. The endpoint accepts same-origin JSON only, with a limit of 10 questions per visitor every 10 minutes, kept in memory per server instance.
+`jev` without a key, or any other `CHAT_PROVIDER` value, makes the endpoint answer 503 and turns free questions off: the chat says so, and suggestions and contacts keep working. `offline` never starts by itself, because the chat tells visitors that an AI service reads their question. The endpoint accepts same-origin JSON only, with a limit of 10 questions per visitor every 10 minutes, kept in memory per server instance.
 
 To add a provider, write an adapter that implements `AnswerSelector` in `src/chat/adapters/` and register it in `src/chat/createAnswerSelector.ts`. The topic descriptions sent to the model are in `src/chat/topicCriteria.ts`.
 

@@ -1,7 +1,6 @@
-import type { Locale } from "@/utils/i18n/locale";
 import { MAX_QUESTION_LENGTH } from "../topics";
+import { LOCALES, type Locale } from "./locale";
 
-const LOCALES: readonly Locale[] = ["en", "es", "pt"];
 const FALLBACK_LOCALE: Locale = "en";
 
 export function parseQuestion(value: unknown): string | null {

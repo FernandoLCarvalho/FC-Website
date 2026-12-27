@@ -33,7 +33,7 @@ export const es: ChatContent = {
     stack:
       "Front-end: React, Next.js y TypeScript. Back-end: .NET, NestJS, PostgreSQL y SQL Server. Pruebas: Cypress, Vitest y Playwright.",
     other_tech:
-      "No tengo información sobre esa. Lo que más usa es React, Next.js, TypeScript, NestJS y .NET. Puedes preguntarle directamente aquí abajo.",
+      "Esa no la puedo confirmar por aquí. Lo que más usa es React, Next.js, TypeScript, NestJS y .NET, y el resto está en las páginas Sobre mí y Proyectos.",
     front_end:
       "Empezó por el front-end: React, Next.js, TypeScript, MUI y Tailwind CSS, con atención a los formularios, los estados de carga y de error, y la accesibilidad.",
     back_end:

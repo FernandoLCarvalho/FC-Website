@@ -10,10 +10,9 @@ const PROVIDERS: Record<string, (env: Env) => AnswerSelector | null> = {
   offline: () => offlineSelector,
 };
 
-/** Returns null when the chosen provider cannot run. */
+/** Returns null when the chat is off: no key, or an unknown provider. */
 export function createAnswerSelector(env: Env): AnswerSelector | null {
-  const name =
-    env.CHAT_PROVIDER?.trim() || (env.TYPESAFE_API_KEY ? "jev" : "offline");
+  const name = env.CHAT_PROVIDER?.trim() || "jev";
 
   return PROVIDERS[name]?.(env) ?? null;
 }

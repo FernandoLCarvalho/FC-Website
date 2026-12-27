@@ -1,6 +1,6 @@
-import type { Locale } from "@/utils/i18n/locale";
 import type { ReplyTopicId, TopicId } from "../topics";
 import type { Selection } from "./answerSelector";
+import type { Locale } from "./locale";
 
 export const FIT_THRESHOLD = 0.5;
 export const SECOND_TOPIC_THRESHOLD = 0.2;
@@ -16,26 +16,27 @@ export const SENSITIVE_TOPIC_IDS: ReadonlySet<TopicId> = new Set<TopicId>([
 
 export type Reply = { topics: ReplyTopicId[]; locale: Locale };
 
-type Candidate = [TopicId, number];
-
-function rankedCandidates({ topics }: Selection) {
-  return (Object.entries(topics) as Candidate[]).sort((a, b) => b[1] - a[1]);
+/** The likeliest topic, then every other one likely enough to be shown. */
+function rankedCandidates({ topics }: Selection): TopicId[] {
+  return (Object.entries(topics) as [TopicId, number][])
+    .sort((a, b) => b[1] - a[1])
+    .filter(([, odds], rank) => rank === 0 || odds >= SECOND_TOPIC_THRESHOLD)
+    .map(([id]) => id);
 }
 
 function decideTopics(selection: Selection): ReplyTopicId[] {
-  const [first, second] = rankedCandidates(selection);
-  if (!first) return ["unknown"];
-
-  const candidates =
-    second && second[1] >= SECOND_TOPIC_THRESHOLD
-      ? [first[0], second[0]]
-      : [first[0]];
+  const candidates = rankedCandidates(selection);
 
   // A sensitive topic wins over everything, including a low fit.
   const sensitive = candidates.find((id) => SENSITIVE_TOPIC_IDS.has(id));
   if (sensitive) return [sensitive];
 
-  return selection.fits < FIT_THRESHOLD ? ["unknown"] : candidates;
+  const [first, ...others] = candidates;
+  if (!first || selection.fits < FIT_THRESHOLD) return ["unknown"];
+  if (first === "greeting") return ["greeting"];
+
+  const second = others.find((id) => id !== "greeting");
+  return second ? [first, second] : [first];
 }
 
 function decideLocale({ language }: Selection, pageLocale: Locale): Locale {

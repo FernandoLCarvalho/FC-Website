@@ -26,9 +26,11 @@ export function createJevSelector({
         signal: AbortSignal.timeout(TIMEOUT_MS),
       };
 
-      // One retry for server errors only, never for 4xx.
+      // One retry for server errors only: never for 4xx or 529 (overloaded).
       let response = await send(JEV_URL, init);
-      if (response.status >= 500) response = await send(JEV_URL, init);
+      if (response.status >= 500 && response.status !== 529) {
+        response = await send(JEV_URL, init);
+      }
       if (!response.ok) {
         throw new Error(`Jev request failed with status ${response.status}`);
       }

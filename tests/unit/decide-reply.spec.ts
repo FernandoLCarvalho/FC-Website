@@ -35,6 +35,24 @@ test("a sensitive topic wins and is returned alone", () => {
   expect(topicsOf(selection({ stack: 0.81, salary: 0.19 }))).toEqual(["stack"]);
 });
 
+test("a sensitive topic wins at any rank from a probability of 0.2", () => {
+  expect(topicsOf(selection({ stack: 0.5, cloud: 0.3, salary: 0.2 }))).toEqual(["salary"]);
+  expect(topicsOf(selection({ stack: 0.5, cloud: 0.31, salary: 0.19 }))).toEqual([
+    "stack",
+    "cloud",
+  ]);
+});
+
+test("a greeting never accompanies another topic", () => {
+  expect(topicsOf(selection({ stack: 0.6, greeting: 0.4 }))).toEqual(["stack"]);
+  expect(topicsOf(selection({ greeting: 0.6, stack: 0.4 }))).toEqual(["greeting"]);
+  expect(topicsOf(selection({ stack: 0.5, greeting: 0.3, cloud: 0.2 }))).toEqual([
+    "stack",
+    "cloud",
+  ]);
+  expect(topicsOf(selection({ greeting: 0.7, salary: 0.3 }))).toEqual(["salary"]);
+});
+
 test("falls back to the page locale when the language is other or unsure", () => {
   const localeOf = (value: Selection) => decideReply(value, "es").locale;
 

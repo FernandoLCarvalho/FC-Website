@@ -93,8 +93,8 @@ for (const [name, response] of Object.entries(MALFORMED)) {
   });
 }
 
-test("does not retry a 4xx", async () => {
-  for (const status of [400, 401, 422, 429]) {
+test("does not retry a 4xx or an overloaded service", async () => {
+  for (const status of [400, 401, 422, 429, 529]) {
     const { calls, send } = fakeFetch(new Response("", { status }));
     await expect(ask(send)).rejects.toThrow(String(status));
     expect(calls).toHaveLength(1);
@@ -118,13 +118,15 @@ test("passes network failures and timeouts on", async () => {
 });
 
 test("the factory picks the provider from the environment", () => {
-  const offline = createAnswerSelector({});
+  const offline = createAnswerSelector({ CHAT_PROVIDER: "offline" });
   const jev = createAnswerSelector({ TYPESAFE_API_KEY: "test-key" });
 
   expect(offline).not.toBeNull();
   expect(jev).not.toBeNull();
   expect(jev).not.toBe(offline);
   expect(createAnswerSelector({ CHAT_PROVIDER: "offline", TYPESAFE_API_KEY: "k" })).toBe(offline);
+  expect(createAnswerSelector({})).toBeNull();
+  expect(createAnswerSelector({ CHAT_PROVIDER: "", TYPESAFE_API_KEY: "" })).toBeNull();
   expect(createAnswerSelector({ CHAT_PROVIDER: "jev" })).toBeNull();
   expect(createAnswerSelector({ CHAT_PROVIDER: "nope" })).toBeNull();
 });

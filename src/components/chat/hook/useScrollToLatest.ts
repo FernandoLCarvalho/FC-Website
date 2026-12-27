@@ -5,14 +5,18 @@ export function useScrollToLatest(exchanges: readonly unknown[]) {
   const ref = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
-    const scroller = ref.current;
+    const log = ref.current;
     const latest = Array.from(
-      scroller?.querySelectorAll("[data-exchange]") ?? [],
+      log?.querySelectorAll("[data-exchange]") ?? [],
     ).at(-1);
-    if (!scroller || !latest) return;
+    if (!log || !latest) return;
 
-    scroller.scrollTop +=
-      latest.getBoundingClientRect().top - scroller.getBoundingClientRect().top;
+    // On very low screens the panel scrolls instead of the log.
+    for (const scroller of [log, log.parentElement!]) {
+      scroller.scrollTop +=
+        latest.getBoundingClientRect().top -
+        scroller.getBoundingClientRect().top;
+    }
   }, [exchanges]);
 
   return ref;

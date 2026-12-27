@@ -149,10 +149,7 @@ for (const locale of LOCALES) {
   });
 }
 
-test("shows that it is waiting and sends one question at a time", async ({
-  page,
-}) => {
-  const requests = countChatRequests(page);
+async function holdReplies(page: Page) {
   let release = () => {};
   const held = new Promise<void>((resolve) => {
     release = resolve;
@@ -161,6 +158,15 @@ test("shows that it is waiting and sends one question at a time", async ({
     await held;
     await route.continue();
   });
+
+  return () => release();
+}
+
+test("shows that it is waiting and sends one question at a time", async ({
+  page,
+}) => {
+  const requests = countChatRequests(page);
+  const release = await holdReplies(page);
   await page.goto("/en");
   const { input, send, log, answer, open, ask } = chat(page);
   await open();
@@ -176,6 +182,64 @@ test("shows that it is waiting and sends one question at a time", async ({
   await expect(answer(en.answers.back_end)).toBeVisible();
   await expect(log.getByText(COPY.en.CHAT_TYPING)).toHaveCount(0);
   await expect(input).toHaveAttribute("maxlength", "300");
+});
+
+test("keeps waiting for the answer while the panel is closed", async ({
+  page,
+}) => {
+  const release = await holdReplies(page);
+  await page.goto("/en");
+  const { dialog, launcher, log, answer, open, ask } = chat(page);
+  await open();
+  await ask(QUESTIONS.en.free);
+  await expect(log.getByText(COPY.en.CHAT_TYPING)).toBeAttached();
+
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(launcher).toBeFocused();
+  const reply = page.waitForResponse("**/api/chat");
+  release();
+  await reply;
+
+  await open();
+  await expect(answer(en.answers.back_end)).toBeVisible();
+  await expect(log.getByText(COPY.en.CHAT_TYPING)).toHaveCount(0);
+});
+
+test("shows both answers when the question covers two topics", async ({
+  page,
+}) => {
+  await page.goto("/en");
+  const { answer, open, ask } = chat(page);
+  await open();
+
+  await ask("Does he use AWS and automated tests?");
+
+  await expect(answer(en.answers.cloud)).toBeVisible();
+  await expect(answer(en.answers.testing)).toBeVisible();
+});
+
+test("survives a failed panel download and retries on the next click", async ({
+  page,
+}) => {
+  const CHUNKS = "**/_next/static/chunks/**";
+  await page.goto("/en/about");
+  await page.waitForLoadState("networkidle");
+  const { dialog, launcher, open } = chat(page);
+  let aborted = 0;
+  await page.route(CHUNKS, (route) => {
+    aborted += 1;
+    return route.abort();
+  });
+
+  await launcher.click();
+  await expect.poll(() => aborted).toBeGreaterThan(0);
+  await expect(launcher).toHaveAttribute("aria-expanded", "false");
+  await expect(dialog).toHaveCount(0);
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+
+  await page.unroute(CHUNKS);
+  await open();
 });
 
 test("answers in the language of the question", async ({ page }) => {
@@ -263,6 +327,15 @@ async function overlaps(launcher: Locator, others: Locator) {
   return found;
 }
 
+// Resume, LinkedIn, GitHub, Email and WhatsApp.
+const CONTACT_COUNT = 5;
+
+const SMALL_SCREENS = [
+  { width: 360, height: 640 },
+  { width: 375, height: 667 },
+  { width: 320, height: 568 },
+];
+
 async function scrollToEnd(page: Page) {
   await page.evaluate(() => {
     for (const element of [document.scrollingElement!, ...document.querySelectorAll("main section")]) {
@@ -282,12 +355,47 @@ test("the launcher covers neither the contact buttons nor the footer text", asyn
       const footerText = page.getByRole("contentinfo").locator("span");
       const contacts = page.getByRole("main").getByRole("link");
 
-      if (!path) expect(await overlaps(launcher, contacts)).toEqual([]);
+      if (!path) {
+        await expect(contacts).toHaveCount(CONTACT_COUNT);
+        expect(await overlaps(launcher, contacts)).toEqual([]);
+      }
       await scrollToEnd(page);
       if (!path) expect(await overlaps(launcher, contacts)).toEqual([]);
       expect(await overlaps(launcher, footerText), `/${locale}${path}`).toEqual([]);
     }
   }
+});
+
+for (const size of SMALL_SCREENS) {
+  test(`the launcher leaves the contact buttons free at ${size.width}x${size.height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(size);
+    for (const locale of LOCALES) {
+      await page.goto(`/${locale}`);
+      await page.evaluate(() => document.fonts.ready);
+      const { launcher } = chat(page, locale);
+      const contacts = page.getByRole("main").getByRole("link");
+
+      await expect(contacts).toHaveCount(CONTACT_COUNT);
+      expect(await overlaps(launcher, contacts), `${locale}, start`).toEqual([]);
+      await scrollToEnd(page);
+      expect(await overlaps(launcher, contacts), `${locale}, end`).toEqual([]);
+    }
+  });
+}
+
+test("scrolls the whole panel on a very low screen", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 256 });
+  await page.goto("/en/about");
+  const { dialog, log, answer, open, chips } = chat(page);
+  await open();
+  await chips.first().click();
+
+  await expect(answer(en.answers.overview)).toBeInViewport();
+  const [panelBox, logBox] = [(await dialog.boundingBox())!, (await log.boundingBox())!];
+  expect(logBox.height).toBeGreaterThan(panelBox.height);
+  await dialog.getByRole("link", { name: "Email" }).click({ trial: true });
 });
 
 function topElementIsInside(target: Locator, selector: string) {

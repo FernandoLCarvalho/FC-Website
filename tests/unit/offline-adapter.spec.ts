@@ -41,3 +41,9 @@ test("guesses the language, or leaves the page locale", async () => {
   expect((await reply("Where is he?")).locale).toBe("en");
   expect(decideReply(await offlineSelector.select("NutriBuilder"), "es").locale).toBe("es");
 });
+
+test("covers two topics in one question", async () => {
+  const { topics } = await reply("Does he use AWS and automated tests?");
+
+  expect(topics).toEqual(["cloud", "testing"]);
+});

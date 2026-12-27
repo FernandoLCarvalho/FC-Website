@@ -55,7 +55,7 @@ export default function MessageList({
   const t = useTranslations();
 
   return (
-    <div role="log" className={styles.log}>
+    <div role="log" aria-label={t("CHAT_TITLE")} className={styles.log}>
       <Message author="guide">{t("CHAT_GREETING")}</Message>
       {exchanges.map(({ id, question, suggestion, reply }) => (
         <div key={id} data-exchange className={styles.exchange}>

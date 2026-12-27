@@ -105,6 +105,6 @@
   "CHAT_INPUT": "Tu pregunta",
   "CHAT_SEND": "Enviar",
   "CHAT_TYPING": "Buscando la respuesta",
-  "CHAT_PRIVACY": "Un servicio de IA lee tu pregunta para encontrar la respuesta. Este sitio no la guarda.",
+  "CHAT_PRIVACY": "Un servicio de IA lee tu pregunta para encontrar la respuesta. Este sitio no la guarda. No incluyas datos personales.",
   "CHAT_TALK": "Hablar con Fernando"
 }

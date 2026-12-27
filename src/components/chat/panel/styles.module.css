@@ -15,6 +15,7 @@
   box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
   font-family: var(--fc-font-body);
   text-align: start;
+  scrollbar-color: #64748b transparent;
 }
 
 .header {
@@ -33,7 +34,9 @@
   font-size: 0.95rem;
 }
 
+/* Positioned, so the visually hidden texts inside scroll with it. */
 .scroller {
+  position: relative;
   flex: 1;
   min-height: 0;
   overflow-y: auto;
@@ -76,5 +79,18 @@
     bottom: var(--fc-space-2);
     width: calc(100vw - 16px);
     height: min(560px, 75dvh, calc(100dvh - var(--nav-h) - 16px));
+  }
+}
+
+/* Too low for a fixed header and footer: the whole panel scrolls. */
+@media (max-height: 340px) {
+  .panel {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .scroller {
+    flex: none;
+    overflow: visible;
   }
 }

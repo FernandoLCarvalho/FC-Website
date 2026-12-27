@@ -43,7 +43,7 @@ function select(question: string): Selection {
   };
 }
 
-/** Deterministic keyword matching, for tests and for running without a key. */
+/** Deterministic keyword matching, for tests and local work. */
 export const offlineSelector: AnswerSelector = {
   select: async (question) => select(question),
 };

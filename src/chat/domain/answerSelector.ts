@@ -1,5 +1,5 @@
-import type { Locale } from "@/utils/i18n/locale";
 import type { TopicId } from "../topics";
+import type { Locale } from "./locale";
 
 export type Selection = {
   /** Probability of each candidate topic, from 0 to 1. */
