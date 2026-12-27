@@ -91,5 +91,11 @@
   "NAVIGATION_MENU": "Menu de navegação",
   "CREDIT_SCENE_TITLE": "Cena da página inicial",
   "CREDIT_LICENSE": "Licença: {license}",
-  "CREDIT_AUTHOR": "Autor: {author}"
+  "CREDIT_AUTHOR": "Autor: {author}",
+  "META_HOME_TITLE": "Fernando Carvalho, engenheiro de software full-stack",
+  "META_HOME_DESCRIPTION": "Engenheiro de software full-stack em Goiânia. TypeScript, React, Next.js, NestJS e .NET, da interface à API e aos dados.",
+  "META_ABOUT_TITLE": "Sobre Fernando Carvalho",
+  "META_ABOUT_DESCRIPTION": "Experiência, stack, formação e como Fernando Carvalho trabalha com agentes de IA.",
+  "META_PROJECTS_TITLE": "Projetos de Fernando Carvalho",
+  "META_PROJECTS_DESCRIPTION": "NutriBuilder, LexDesk, Perceptual EQ e este site: o que cada um faz e como foi construído."
 }

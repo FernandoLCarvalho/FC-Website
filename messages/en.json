@@ -91,5 +91,11 @@
   "NAVIGATION_MENU": "Navigation menu",
   "CREDIT_SCENE_TITLE": "Scene Landpage",
   "CREDIT_LICENSE": "License: {license}",
-  "CREDIT_AUTHOR": "Author: {author}"
+  "CREDIT_AUTHOR": "Author: {author}",
+  "META_HOME_TITLE": "Fernando Carvalho, Full-stack Software Engineer",
+  "META_HOME_DESCRIPTION": "Full-stack software engineer in Goiânia, Brazil. TypeScript, React, Next.js, NestJS and .NET, from the interface to the API and the data.",
+  "META_ABOUT_TITLE": "About Fernando Carvalho",
+  "META_ABOUT_DESCRIPTION": "Experience, stack, education and how Fernando Carvalho works with AI coding agents.",
+  "META_PROJECTS_TITLE": "Projects by Fernando Carvalho",
+  "META_PROJECTS_DESCRIPTION": "NutriBuilder, LexDesk, Perceptual EQ and this website: what each one does and how it was built."
 }

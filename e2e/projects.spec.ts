@@ -49,8 +49,8 @@ test.describe("projects", () => {
       await expect(website).toContainText(copy.PROJECT_WEBSITE_DESCRIPTION);
       await expect(website.getByRole("link", { name: copy.PROJECT_WEBSITE_LINK })).toHaveAttribute("href", WEBSITE.repositoryUrl);
       await expect(page.getByRole("main")).not.toContainText(/volpie/i);
-      await expect(page).toHaveTitle(`${copy.PROJECTS} | Fernando Carvalho`);
-      await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", copy.PROJECT_NUTRIBUILDER_DESCRIPTION);
+      await expect(page).toHaveTitle(copy.META_PROJECTS_TITLE);
+      await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", copy.META_PROJECTS_DESCRIPTION);
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     });
 
