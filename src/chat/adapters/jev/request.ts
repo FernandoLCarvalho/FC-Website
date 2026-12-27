@@ -24,6 +24,11 @@ export function buildJevRequest(question: string) {
         type: "noul",
         instructions: `Could one of these topics directly answer \`question\`? Topics: ${TOPIC_LIST}`,
       },
+      two: {
+        type: "noul",
+        instructions:
+          "Does `question` ask about two clearly different subjects, so that it needs two separate answers? One subject described with several words, or a list of related tools, is one subject.",
+      },
       language: {
         type: "choice",
         instructions: "Which language is `question` written in?",

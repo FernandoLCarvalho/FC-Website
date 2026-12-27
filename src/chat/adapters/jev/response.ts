@@ -43,6 +43,7 @@ export function parseJevResponse(body: unknown): Selection {
   return {
     topics: parseTopics(asObject(answers.topic)),
     fits: asProbability(asObject(answers.fits).noul),
+    twoSubjects: asProbability(asObject(answers.two).noul),
     language: parseLanguage(asObject(answers.language)),
   };
 }

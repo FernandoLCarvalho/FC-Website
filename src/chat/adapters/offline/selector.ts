@@ -29,6 +29,19 @@ function scoreTopics(paddedQuestion: string) {
   })).filter(({ score }) => score > 0);
 }
 
+/** True when parts joined by "and" or punctuation match unrelated topics. */
+function hasTwoSubjects(question: string) {
+  const parts = question
+    .toLowerCase()
+    .split(/\s(?:and|e|y)\s|[,;?]/)
+    .map((part) => scoreTopics(` ${normalize(part)} `).map(({ id }) => id))
+    .filter((ids) => ids.length);
+
+  return parts.some((one) =>
+    parts.some((other) => !one.some((id) => other.includes(id))),
+  );
+}
+
 function select(question: string): Selection {
   const normalized = normalize(question);
   const scored = scoreTopics(` ${normalized} `);
@@ -39,6 +52,7 @@ function select(question: string): Selection {
       scored.map(({ id, score }) => [id, score / total]),
     ),
     fits: total > 0 ? 1 : 0,
+    twoSubjects: hasTwoSubjects(question) ? 1 : 0,
     language: guessLanguage(normalized.split(" ")),
   };
 }

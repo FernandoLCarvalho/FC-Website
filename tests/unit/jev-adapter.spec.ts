@@ -11,6 +11,7 @@ const ANSWERS = {
     probabilities: { stack: 0.7, cloud: 0.3 },
   },
   fits: { type: "noul", noul: 0.98 },
+  two: { type: "noul", noul: 0.12 },
   language: {
     type: "choice",
     choice: "pt",
@@ -35,12 +36,13 @@ const ok = (answers: unknown) => Response.json({ answers });
 const ask = (send: typeof fetch) =>
   createJevSelector({ apiKey: "test-key", fetch: send }).select("Stack?");
 
-test("sends one pinned request with the three questions", async () => {
+test("sends one pinned request with the four questions", async () => {
   const { calls, send } = fakeFetch(ok(ANSWERS));
 
   await expect(ask(send)).resolves.toEqual({
     topics: { stack: 0.7, cloud: 0.3 },
     fits: 0.98,
+    twoSubjects: 0.12,
     language: { code: "pt", probability: 1 },
   });
 
@@ -58,7 +60,7 @@ test("sends one pinned request with the three questions", async () => {
       "Visitors of Fernando Carvalho's portfolio website type questions about him. 'He' or no subject means Fernando.",
     question: "Stack?",
   });
-  expect(Object.keys(body.questions)).toEqual(["topic", "fits", "language"]);
+  expect(Object.keys(body.questions)).toEqual(["topic", "fits", "two", "language"]);
   expect(Object.keys(body.questions.topic.criteria)).toEqual([...TOPIC_IDS]);
   expect(body.questions.fits.type).toBe("noul");
   expect(body.questions.fits.instructions).toContain(
@@ -81,6 +83,8 @@ const MALFORMED: Record<string, Response> = {
     topic: { probabilities: { stack: "1" } },
   }),
   "noul out of range": ok({ ...ANSWERS, fits: { noul: 2 } }),
+  "no two": ok({ ...ANSWERS, two: undefined }),
+  "two out of range": ok({ ...ANSWERS, two: { noul: -1 } }),
   "unknown language": ok({
     ...ANSWERS,
     language: { choice: "fr", probabilities: { fr: 1 } },

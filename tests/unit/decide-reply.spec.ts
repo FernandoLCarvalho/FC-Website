@@ -5,9 +5,14 @@ import { parseLocale, parseQuestion } from "../../src/chat/domain/validate";
 
 function selection(
   topics: Selection["topics"],
-  { fits = 0.9, language = "en" as Selection["language"]["code"], sure = 1 } = {},
+  { fits = 0.9, two = 0.9, language = "en" as Selection["language"]["code"], sure = 1 } = {},
 ): Selection {
-  return { topics, fits, language: { code: language, probability: sure } };
+  return {
+    topics,
+    fits,
+    twoSubjects: two,
+    language: { code: language, probability: sure },
+  };
 }
 
 const topicsOf = (value: Selection) => decideReply(value, "en").topics;
@@ -18,9 +23,16 @@ test("answers unknown only when fits is below 0.5", () => {
   expect(topicsOf(selection({}))).toEqual(["unknown"]);
 });
 
-test("adds a second topic from a probability of 0.2", () => {
-  expect(topicsOf(selection({ cloud: 0.2, stack: 0.8 }))).toEqual(["stack", "cloud"]);
-  expect(topicsOf(selection({ stack: 0.81, cloud: 0.19 }))).toEqual(["stack"]);
+test("adds a second topic only when the question has two subjects", () => {
+  const topics = { stack: 0.6, cloud: 0.4 };
+
+  expect(topicsOf(selection(topics, { two: 0.29 }))).toEqual(["stack"]);
+  expect(topicsOf(selection(topics, { two: 0.3 }))).toEqual(["stack", "cloud"]);
+});
+
+test("adds a second topic from a probability of 0.15", () => {
+  expect(topicsOf(selection({ cloud: 0.15, stack: 0.85 }))).toEqual(["stack", "cloud"]);
+  expect(topicsOf(selection({ stack: 0.86, cloud: 0.14 }))).toEqual(["stack"]);
 });
 
 test("a sensitive topic wins and is returned alone", () => {
@@ -33,6 +45,7 @@ test("a sensitive topic wins and is returned alone", () => {
     "instructions",
   ]);
   expect(topicsOf(selection({ stack: 0.81, salary: 0.19 }))).toEqual(["stack"]);
+  expect(topicsOf(selection({ stack: 0.8, salary: 0.2 }, { two: 0 }))).toEqual(["salary"]);
 });
 
 test("a sensitive topic wins at any rank from a probability of 0.2", () => {

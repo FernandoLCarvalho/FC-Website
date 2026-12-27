@@ -6,6 +6,8 @@ export type Selection = {
   topics: Partial<Record<TopicId, number>>;
   /** Probability that some topic really covers the question. */
   fits: number;
+  /** Probability that the question asks about two different subjects. */
+  twoSubjects: number;
   language: { code: Locale | "other"; probability: number };
 };
 
