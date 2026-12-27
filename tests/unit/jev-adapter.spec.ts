@@ -12,12 +12,6 @@ const ANSWERS = {
   },
   fits: { type: "noul", noul: 0.98 },
   two: { type: "noul", noul: 0.12 },
-  language: {
-    type: "choice",
-    choice: "pt",
-    confidence: 1,
-    probabilities: { en: 0, pt: 1, es: 0, other: 0 },
-  },
 };
 
 function fakeFetch(...responses: (Response | Error)[]) {
@@ -36,14 +30,13 @@ const ok = (answers: unknown) => Response.json({ answers });
 const ask = (send: typeof fetch) =>
   createJevSelector({ apiKey: "test-key", fetch: send }).select("Stack?");
 
-test("sends one pinned request with the four questions", async () => {
+test("sends one pinned request with the three questions", async () => {
   const { calls, send } = fakeFetch(ok(ANSWERS));
 
   await expect(ask(send)).resolves.toEqual({
     topics: { stack: 0.7, cloud: 0.3 },
     fits: 0.98,
     twoSubjects: 0.12,
-    language: { code: "pt", probability: 1 },
   });
 
   expect(calls).toHaveLength(1);
@@ -60,13 +53,12 @@ test("sends one pinned request with the four questions", async () => {
       "Visitors of Fernando Carvalho's portfolio website type questions about him. 'He' or no subject means Fernando.",
     question: "Stack?",
   });
-  expect(Object.keys(body.questions)).toEqual(["topic", "fits", "two", "language"]);
+  expect(Object.keys(body.questions)).toEqual(["topic", "fits", "two"]);
   expect(Object.keys(body.questions.topic.criteria)).toEqual([...TOPIC_IDS]);
   expect(body.questions.fits.type).toBe("noul");
   expect(body.questions.fits.instructions).toContain(
     "Could one of these topics directly answer `question`? Topics: greeting: hello, thanks, goodbye, small talk with no question; about_bot: ",
   );
-  expect(Object.keys(body.questions.language.criteria)).toEqual(["en", "pt", "es", "other"]);
 });
 
 const MALFORMED: Record<string, Response> = {
@@ -85,10 +77,6 @@ const MALFORMED: Record<string, Response> = {
   "noul out of range": ok({ ...ANSWERS, fits: { noul: 2 } }),
   "no two": ok({ ...ANSWERS, two: undefined }),
   "two out of range": ok({ ...ANSWERS, two: { noul: -1 } }),
-  "unknown language": ok({
-    ...ANSWERS,
-    language: { choice: "fr", probabilities: { fr: 1 } },
-  }),
 };
 
 for (const [name, response] of Object.entries(MALFORMED)) {

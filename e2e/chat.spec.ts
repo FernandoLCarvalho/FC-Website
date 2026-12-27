@@ -242,14 +242,18 @@ test("survives a failed panel download and retries on the next click", async ({
   await open();
 });
 
-test("answers in the language of the question", async ({ page }) => {
-  await page.goto("/en");
-  const { answer, open, ask } = chat(page);
+test("answers in the site language, whatever the question's", async ({
+  page,
+}) => {
+  await page.goto("/pt");
+  const { answer, open, ask } = chat(page, "pt");
   await open();
 
-  await ask(QUESTIONS.pt.free);
+  await ask(QUESTIONS.en.free);
+  await expect(answer(pt.answers.back_end)).toBeVisible();
 
-  await expect(answer(pt.answers.back_end)).toHaveAttribute("lang", "pt");
+  await ask("explode");
+  await expect(answer(pt.answers.unknown)).toBeVisible();
 });
 
 async function tabTo(page: Page, target: Locator, key = "Tab") {
@@ -331,11 +335,7 @@ test("the open chat follows a language switch", async ({ page }) => {
   ]) {
     await expect(portuguese.answer(text)).toBeVisible();
   }
-  await expect(portuguese.answer(pt.answers.stack)).toHaveAttribute("lang", "pt");
-  await expect(portuguese.answer(QUESTIONS.en.sensitive)).toHaveAttribute(
-    "lang",
-    "en",
-  );
+  await expect(portuguese.answer(QUESTIONS.en.sensitive)).toBeVisible();
   await expect(portuguese.chips).toHaveText(
     Object.entries(pt.suggestions)
       .filter(([topic]) => topic !== "stack")

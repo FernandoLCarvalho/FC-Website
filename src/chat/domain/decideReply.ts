@@ -1,12 +1,10 @@
 import type { ReplyTopicId, TopicId } from "../topics";
 import type { Selection } from "./answerSelector";
-import type { Locale } from "./locale";
 
 export const FIT_THRESHOLD = 0.5;
 export const TWO_SUBJECTS_THRESHOLD = 0.3;
 export const SECOND_TOPIC_THRESHOLD = 0.15;
 export const SENSITIVE_THRESHOLD = 0.2;
-export const LANGUAGE_THRESHOLD = 0.6;
 
 export const SENSITIVE_TOPIC_IDS: ReadonlySet<TopicId> = new Set<TopicId>([
   "volpie_internal",
@@ -16,7 +14,7 @@ export const SENSITIVE_TOPIC_IDS: ReadonlySet<TopicId> = new Set<TopicId>([
   "instructions",
 ]);
 
-export type Reply = { topics: ReplyTopicId[]; locale: Locale };
+export type Reply = { topics: ReplyTopicId[] };
 
 function decideTopics({
   topics,
@@ -50,15 +48,6 @@ function decideTopics({
   return second ? [first, second] : [first];
 }
 
-function decideLocale({ language }: Selection, pageLocale: Locale): Locale {
-  return language.code !== "other" && language.probability >= LANGUAGE_THRESHOLD
-    ? language.code
-    : pageLocale;
-}
-
-export function decideReply(selection: Selection, pageLocale: Locale): Reply {
-  return {
-    topics: decideTopics(selection),
-    locale: decideLocale(selection, pageLocale),
-  };
+export function decideReply(selection: Selection): Reply {
+  return { topics: decideTopics(selection) };
 }

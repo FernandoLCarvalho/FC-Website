@@ -7,7 +7,7 @@ import { createRateLimiter, RATE_WINDOW_MS } from "../../src/chat/http/rateLimit
 const ORIGIN = "https://site.test";
 
 function request(
-  body: BodyInit = JSON.stringify({ question: "What has he built?", locale: "en" }),
+  body: BodyInit = JSON.stringify({ question: "What has he built?" }),
   headers: Record<string, string> = {},
 ) {
   return new Request(`${ORIGIN}/api/chat`, {
@@ -30,7 +30,7 @@ test("returns ids only, never cached", async () => {
 
   expect(response.status).toBe(200);
   expect(response.headers.get("cache-control")).toBe("no-store");
-  expect(await response.json()).toEqual({ topics: ["projects"], locale: "en" });
+  expect(await response.json()).toEqual({ topics: ["projects"] });
 });
 
 test("rejects cross-origin requests", async () => {
@@ -77,7 +77,7 @@ test("caps the body, with or without Content-Length", async () => {
 });
 
 test("accepts 300 characters of multi-byte text", async () => {
-  const body = JSON.stringify({ question: "€".repeat(300), locale: "en" });
+  const body = JSON.stringify({ question: "€".repeat(300) });
 
   expect((await handler()(request(body))).status).toBe(200);
 });

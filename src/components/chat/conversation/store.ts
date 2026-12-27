@@ -1,14 +1,11 @@
-import { chatContent } from "@/chat/content";
 import type { SuggestedTopicId } from "@/chat/topics";
-import type { Locale } from "@/utils/i18n/locale";
 import { requestReply, type Reply } from "./requestReply";
 
 export type Exchange = {
   id: number;
-  question: string;
-  /** The page language it was asked on. */
-  locale: Locale;
-  /** Set when the question was a tapped suggestion. */
+  /** What the visitor typed. */
+  question?: string;
+  /** Set instead when the visitor tapped a suggestion. */
   suggestion?: SuggestedTopicId;
   /** Null while waiting. */
   reply: Reply | null;
@@ -48,18 +45,13 @@ export const getServerExchanges = () => EMPTY;
 export const resetConversation = () => publish(EMPTY);
 
 /** Answered in the browser, with no request. */
-export function answerSuggestion(topic: SuggestedTopicId, locale: Locale) {
-  append({
-    question: chatContent[locale].suggestions[topic],
-    locale,
-    suggestion: topic,
-    reply: { topics: [topic], locale },
-  });
+export function answerSuggestion(topic: SuggestedTopicId) {
+  append({ suggestion: topic, reply: { topics: [topic] } });
 }
 
-export async function askQuestion(question: string, locale: Locale) {
-  const id = append({ question, locale, reply: null });
-  const reply = await requestReply(question, locale);
+export async function askQuestion(question: string) {
+  const id = append({ question, reply: null });
+  const reply = await requestReply(question);
 
   publish(
     exchanges.map((exchange) =>

@@ -1,4 +1,4 @@
-import type { Locale } from "../domain/locale";
+import type { Locale } from "@/utils/i18n/locale";
 import type { ChatContent } from "./types";
 import { en } from "./en";
 import { es } from "./es";

@@ -7,7 +7,7 @@ import { decideReply } from "../../src/chat/domain/decideReply";
 import { SUGGESTED_TOPIC_IDS } from "../../src/chat/topics";
 
 const reply = async (question: string) =>
-  decideReply(await offlineSelector.select(question), "en");
+  decideReply(await offlineSelector.select(question));
 
 test("understands its own suggestions in every language", async () => {
   for (const [locale, content] of Object.entries({ en, es, pt })) {
@@ -33,13 +33,6 @@ test("matches sensitive, unrelated and unknown technology questions", async () =
   for (const [question, topic] of Object.entries(cases)) {
     expect((await reply(question)).topics, question).toEqual([topic]);
   }
-});
-
-test("guesses the language, or leaves the page locale", async () => {
-  expect((await reply("Onde ele está?")).locale).toBe("pt");
-  expect((await reply("¿Dónde está él?")).locale).toBe("es");
-  expect((await reply("Where is he?")).locale).toBe("en");
-  expect(decideReply(await offlineSelector.select("NutriBuilder"), "es").locale).toBe("es");
 });
 
 test("covers two topics in one question", async () => {

@@ -1,17 +1,14 @@
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { chatContent } from "@/chat/content";
-import { displayLocale } from "../conversation/displayLocale";
 import type { Exchange } from "../conversation/store";
 import styles from "./styles.module.css";
 
 function Message({
   author,
-  lang,
   children,
 }: {
   author: "guide" | "visitor";
-  lang?: string;
   children: ReactNode;
 }) {
   const t = useTranslations();
@@ -20,7 +17,7 @@ function Message({
   return (
     <p className={styles[author]}>
       <span className={styles.hidden}>{speaker}: </span>
-      <span lang={lang}>{children}</span>
+      <span>{children}</span>
     </p>
   );
 }
@@ -41,29 +38,21 @@ function TypingIndicator() {
 }
 
 function ExchangeMessages({
-  exchange: { question, locale: askedOn, suggestion, reply },
+  exchange: { question, suggestion, reply },
 }: {
   exchange: Exchange;
 }) {
-  const pageLocale = useLocale();
-  const answerLocale = reply && displayLocale(askedOn, reply.locale, pageLocale);
+  const { suggestions, answers } = chatContent[useLocale()];
 
   return (
     <div data-exchange className={styles.exchange}>
-      {/* Suggestions are our texts and get translated; typed questions do not. */}
-      {suggestion ? (
-        <Message author="visitor" lang={pageLocale}>
-          {chatContent[pageLocale].suggestions[suggestion]}
-        </Message>
-      ) : (
-        <Message author="visitor" lang={reply?.locale ?? askedOn}>
-          {question}
-        </Message>
-      )}
-      {answerLocale ? (
+      <Message author="visitor">
+        {suggestion ? suggestions[suggestion] : question}
+      </Message>
+      {reply ? (
         reply.topics.map((topic) => (
-          <Message key={topic} author="guide" lang={answerLocale}>
-            {chatContent[answerLocale].answers[topic]}
+          <Message key={topic} author="guide">
+            {answers[topic]}
           </Message>
         ))
       ) : (

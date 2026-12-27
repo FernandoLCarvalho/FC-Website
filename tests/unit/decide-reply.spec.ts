@@ -1,21 +1,16 @@
 import { expect, test } from "@playwright/test";
 import type { Selection } from "../../src/chat/domain/answerSelector";
 import { decideReply } from "../../src/chat/domain/decideReply";
-import { parseLocale, parseQuestion } from "../../src/chat/domain/validate";
+import { parseQuestion } from "../../src/chat/domain/validate";
 
 function selection(
   topics: Selection["topics"],
-  { fits = 0.9, two = 0.9, language = "en" as Selection["language"]["code"], sure = 1 } = {},
+  { fits = 0.9, two = 0.9 } = {},
 ): Selection {
-  return {
-    topics,
-    fits,
-    twoSubjects: two,
-    language: { code: language, probability: sure },
-  };
+  return { topics, fits, twoSubjects: two };
 }
 
-const topicsOf = (value: Selection) => decideReply(value, "en").topics;
+const topicsOf = (value: Selection) => decideReply(value).topics;
 
 test("answers unknown only when fits is below 0.5", () => {
   expect(topicsOf(selection({ stack: 1 }, { fits: 0.49 }))).toEqual(["unknown"]);
@@ -66,21 +61,10 @@ test("a greeting never accompanies another topic", () => {
   expect(topicsOf(selection({ greeting: 0.7, salary: 0.3 }))).toEqual(["salary"]);
 });
 
-test("falls back to the page locale when the language is other or unsure", () => {
-  const localeOf = (value: Selection) => decideReply(value, "es").locale;
-
-  expect(localeOf(selection({ stack: 1 }, { language: "pt" }))).toBe("pt");
-  expect(localeOf(selection({ stack: 1 }, { language: "other" }))).toBe("es");
-  expect(localeOf(selection({ stack: 1 }, { language: "pt", sure: 0.59 }))).toBe("es");
-});
-
-test("validates the question and the locale", () => {
+test("validates the question", () => {
   expect(parseQuestion("  Stack?  ")).toBe("Stack?");
   expect(parseQuestion("a".repeat(300))).toHaveLength(300);
   for (const value of ["", "   ", "a".repeat(301), 3, null, undefined]) {
     expect(parseQuestion(value)).toBeNull();
   }
-  expect(parseLocale("pt")).toBe("pt");
-  expect(parseLocale("fr")).toBe("en");
-  expect(parseLocale(undefined)).toBe("en");
 });

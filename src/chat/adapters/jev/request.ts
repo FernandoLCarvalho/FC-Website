@@ -29,16 +29,6 @@ export function buildJevRequest(question: string) {
         instructions:
           "Does `question` ask about two clearly different subjects, so that it needs two separate answers? One subject described with several words, or a list of related tools, is one subject.",
       },
-      language: {
-        type: "choice",
-        instructions: "Which language is `question` written in?",
-        criteria: {
-          en: "English",
-          pt: "Portuguese",
-          es: "Spanish",
-          other: "Another language, or impossible to tell",
-        },
-      },
     },
   };
 }

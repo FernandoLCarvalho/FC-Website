@@ -1,6 +1,6 @@
 import type { AnswerSelector } from "../domain/answerSelector";
 import { decideReply } from "../domain/decideReply";
-import { parseLocale, parseQuestion } from "../domain/validate";
+import { parseQuestion } from "../domain/validate";
 import { isJson, isSameOrigin, readBody, visitorKey } from "./guards";
 import type { RateLimiter } from "./rateLimiter";
 
@@ -45,7 +45,7 @@ export function createChatHandler({
 
     try {
       const selection = await selector.select(question);
-      const reply = decideReply(selection, parseLocale(body?.locale));
+      const reply = decideReply(selection);
       return Response.json(reply, { headers: HEADERS });
     } catch {
       return fail(502);

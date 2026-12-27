@@ -3,8 +3,6 @@ import { TOPIC_IDS } from "../../topics";
 
 type Json = Record<string, unknown>;
 
-const LANGUAGES = ["en", "pt", "es", "other"] as const;
-
 function malformed(): never {
   throw new Error("Malformed Jev response");
 }
@@ -30,13 +28,6 @@ function parseTopics(answer: Json): Selection["topics"] {
   return Object.keys(topics).length ? topics : malformed();
 }
 
-function parseLanguage(answer: Json): Selection["language"] {
-  const code = LANGUAGES.find((known) => known === answer.choice) ?? malformed();
-  const probability = asProbability(asObject(answer.probabilities)[code]);
-
-  return { code, probability };
-}
-
 export function parseJevResponse(body: unknown): Selection {
   const answers = asObject(asObject(body).answers);
 
@@ -44,6 +35,5 @@ export function parseJevResponse(body: unknown): Selection {
     topics: parseTopics(asObject(answers.topic)),
     fits: asProbability(asObject(answers.fits).noul),
     twoSubjects: asProbability(asObject(answers.two).noul),
-    language: parseLanguage(asObject(answers.language)),
   };
 }

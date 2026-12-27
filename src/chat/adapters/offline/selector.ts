@@ -1,7 +1,6 @@
 import type { AnswerSelector, Selection } from "../../domain/answerSelector";
 import { TOPIC_IDS } from "../../topics";
 import { KEYWORDS } from "./keywords";
-import { guessLanguage } from "./language";
 
 function normalize(text: string) {
   return text
@@ -53,7 +52,6 @@ function select(question: string): Selection {
     ),
     fits: total > 0 ? 1 : 0,
     twoSubjects: hasTwoSubjects(question) ? 1 : 0,
-    language: guessLanguage(normalized.split(" ")),
   };
 }
 

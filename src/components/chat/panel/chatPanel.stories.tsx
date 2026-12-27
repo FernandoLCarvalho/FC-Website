@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { expect, fn, userEvent, within } from "storybook/test";
 import { chatContent } from "@/chat/content";
-import type { Locale } from "@/chat/domain/locale";
+import type { Locale } from "@/utils/i18n/locale";
 import ChatPanel from ".";
 import { resetConversation } from "../conversation/store";
 
