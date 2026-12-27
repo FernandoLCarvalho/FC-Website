@@ -97,5 +97,14 @@
   "META_ABOUT_TITLE": "Sobre Fernando Carvalho",
   "META_ABOUT_DESCRIPTION": "Experiencia, stack, formación y cómo Fernando Carvalho trabaja con agentes de IA.",
   "META_PROJECTS_TITLE": "Proyectos de Fernando Carvalho",
-  "META_PROJECTS_DESCRIPTION": "NutriBuilder, LexDesk, Perceptual EQ y este sitio: qué hace cada uno y cómo se construyó."
+  "META_PROJECTS_DESCRIPTION": "NutriBuilder, LexDesk, Perceptual EQ y este sitio: qué hace cada uno y cómo se construyó.",
+  "CHAT_LAUNCHER": "Abrir chat",
+  "CHAT_TITLE": "Guía del sitio",
+  "CHAT_CLOSE": "Cerrar chat",
+  "CHAT_GREETING": "¡Hola! Soy la guía automática de este sitio, no Fernando. Pregunta por su trabajo, sus proyectos o sus estudios.",
+  "CHAT_INPUT": "Tu pregunta",
+  "CHAT_SEND": "Enviar",
+  "CHAT_TYPING": "Buscando la respuesta",
+  "CHAT_PRIVACY": "Un servicio de IA lee tu pregunta para encontrar la respuesta. Este sitio no la guarda.",
+  "CHAT_TALK": "Hablar con Fernando"
 }

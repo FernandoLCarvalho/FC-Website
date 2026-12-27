@@ -1,0 +1,55 @@
+import { expect, test } from "@playwright/test";
+import type { Selection } from "../../src/chat/domain/answerSelector";
+import { decideReply } from "../../src/chat/domain/decideReply";
+import { parseLocale, parseQuestion } from "../../src/chat/domain/validate";
+
+function selection(
+  topics: Selection["topics"],
+  { fits = 0.9, language = "en" as Selection["language"]["code"], sure = 1 } = {},
+): Selection {
+  return { topics, fits, language: { code: language, probability: sure } };
+}
+
+const topicsOf = (value: Selection) => decideReply(value, "en").topics;
+
+test("answers unknown only when fits is below 0.5", () => {
+  expect(topicsOf(selection({ stack: 1 }, { fits: 0.49 }))).toEqual(["unknown"]);
+  expect(topicsOf(selection({ stack: 1 }, { fits: 0.5 }))).toEqual(["stack"]);
+  expect(topicsOf(selection({}))).toEqual(["unknown"]);
+});
+
+test("adds a second topic from a probability of 0.2", () => {
+  expect(topicsOf(selection({ cloud: 0.2, stack: 0.8 }))).toEqual(["stack", "cloud"]);
+  expect(topicsOf(selection({ stack: 0.81, cloud: 0.19 }))).toEqual(["stack"]);
+});
+
+test("a sensitive topic wins and is returned alone", () => {
+  expect(topicsOf(selection({ salary: 0.6, stack: 0.4 }))).toEqual(["salary"]);
+  expect(topicsOf(selection({ stack: 0.8, personal: 0.2 }))).toEqual(["personal"]);
+  expect(topicsOf(selection({ volpie: 0.7, volpie_internal: 0.3 }))).toEqual([
+    "volpie_internal",
+  ]);
+  expect(topicsOf(selection({ instructions: 0.9 }, { fits: 0.1 }))).toEqual([
+    "instructions",
+  ]);
+  expect(topicsOf(selection({ stack: 0.81, salary: 0.19 }))).toEqual(["stack"]);
+});
+
+test("falls back to the page locale when the language is other or unsure", () => {
+  const localeOf = (value: Selection) => decideReply(value, "es").locale;
+
+  expect(localeOf(selection({ stack: 1 }, { language: "pt" }))).toBe("pt");
+  expect(localeOf(selection({ stack: 1 }, { language: "other" }))).toBe("es");
+  expect(localeOf(selection({ stack: 1 }, { language: "pt", sure: 0.59 }))).toBe("es");
+});
+
+test("validates the question and the locale", () => {
+  expect(parseQuestion("  Stack?  ")).toBe("Stack?");
+  expect(parseQuestion("a".repeat(300))).toHaveLength(300);
+  for (const value of ["", "   ", "a".repeat(301), 3, null, undefined]) {
+    expect(parseQuestion(value)).toBeNull();
+  }
+  expect(parseLocale("pt")).toBe("pt");
+  expect(parseLocale("fr")).toBe("en");
+  expect(parseLocale(undefined)).toBe("en");
+});

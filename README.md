@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/FernandoLCarvalho/FC-Website/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/FernandoLCarvalho/FC-Website/actions/workflows/ci.yml)
 
-My portfolio, with a home page, an about page and a projects page in English, Portuguese and Spanish.
+My portfolio, with a home page, an about page and a projects page in English, Portuguese and Spanish, and a small chat that answers questions about my work.
 
 Live at <https://fernando-carvalho-eosin.vercel.app>.
 
@@ -15,7 +15,9 @@ Next.js 16 (App Router), React 19, TypeScript, CSS Modules, next-intl, Three.js 
 ```text
 src/
   app/[locale]/   pages and root layout
-  components/     about, home, projects, shell, three (3D scene), ui
+  app/api/chat/   the chat endpoint
+  chat/           chat topics, answers, rules and provider adapters
+  components/     about, chat, home, projects, shell, three (3D scene), ui
   constants/      career, contact, navigation, projects, site and technologies data
   i18n/           locale routing and message loading
   proxy.ts        locale middleware
@@ -23,6 +25,7 @@ messages/         translations: en, es, pt
 public/           images, the 3D model and the resume PDFs
 resume/           HTML and CSS sources of the resumes
 e2e/              Playwright tests and visual baselines
+tests/unit/       chat rule and adapter tests, without a browser
 .storybook/       Storybook configuration and design token docs
 ```
 
@@ -54,11 +57,27 @@ All are optional. Put them in `.env.local`. The `NEXT_PUBLIC_` prefix means **th
 | `NEXT_PUBLIC_PHONE_NUMBER` | Number for the WhatsApp button | The button is hidden |
 | `NEXT_PUBLIC_API_KEY` | Google Maps Embed API key (restrict it by referrer) | The about page shows the location as text, without the map |
 
+## Chat
+
+Visitors type a question or tap a suggestion. A model reads the question and picks among answers written in `src/chat/content/`; it never writes text that visitors see. `POST /api/chat` returns topic ids and a language, and the browser already has the texts. Suggestions are answered in the browser, with no request.
+
+These are **server** variables. Do not give them the `NEXT_PUBLIC_` prefix.
+
+| Name | Purpose | When missing |
+| --- | --- | --- |
+| `CHAT_PROVIDER` | `jev` or `offline` (keyword matching) | `jev` when there is a key, otherwise `offline` |
+| `TYPESAFE_API_KEY` | TypeSafe key for the Jev model | `offline` is used |
+
+Any other `CHAT_PROVIDER` value, or `jev` without a key, turns free questions off: the chat says so, and suggestions and contacts keep working. The endpoint accepts same-origin JSON only, with a limit of 10 questions per visitor every 10 minutes, kept in memory per server instance.
+
+To add a provider, write an adapter that implements `AnswerSelector` in `src/chat/adapters/` and register it in `src/chat/createAnswerSelector.ts`. The topic descriptions sent to the model are in `src/chat/topicCriteria.ts`.
+
 ## Quality
 
 ```bash
 npm run lint
 npm run typecheck
+npm run test:unit                   # chat rules and adapters
 npm run storybook                   # http://127.0.0.1:6006, with the accessibility addon
 npx playwright install chromium     # once
 npm run test:e2e                    # functional tests, then visual comparisons
@@ -66,7 +85,7 @@ npm run test:e2e                    # functional tests, then visual comparisons
 
 The browser tests build the site and serve it on port 3100 (`E2E_PORT` changes it). They cover navigation, languages, the home, about and projects pages, the 3D scene, console errors, and accessibility behavior such as control names, keyboard focus and zoom.
 
-CI runs lint, types, a dependency audit, the Storybook build and the functional tests in desktop, mobile and mobile landscape viewports. The visual baselines were captured on macOS, so those comparisons run locally. `npm run test:e2e:update` refreshes them.
+CI runs lint, types, the unit tests, a dependency audit, the Storybook build and the functional tests in desktop, mobile and mobile landscape viewports. The visual baselines were captured on macOS, so those comparisons run locally. `npm run test:e2e:update` refreshes them.
 
 ## Resumes
 

@@ -1,0 +1,130 @@
+import { expect, test } from "@playwright/test";
+import { createJevSelector } from "../../src/chat/adapters/jev/selector";
+import { createAnswerSelector } from "../../src/chat/createAnswerSelector";
+import { TOPIC_IDS } from "../../src/chat/topics";
+
+const ANSWERS = {
+  topic: {
+    type: "choice",
+    choice: "stack",
+    confidence: 0.9,
+    probabilities: { stack: 0.7, cloud: 0.3 },
+  },
+  fits: { type: "noul", noul: 0.98 },
+  language: {
+    type: "choice",
+    choice: "pt",
+    confidence: 1,
+    probabilities: { en: 0, pt: 1, es: 0, other: 0 },
+  },
+};
+
+function fakeFetch(...responses: (Response | Error)[]) {
+  const calls: { url: string; init: RequestInit }[] = [];
+  const send = (async (url: string, init: RequestInit) => {
+    calls.push({ url, init });
+    const next = responses[Math.min(calls.length, responses.length) - 1];
+    if (next instanceof Error) throw next;
+    return next.clone();
+  }) as typeof fetch;
+
+  return { calls, send };
+}
+
+const ok = (answers: unknown) => Response.json({ answers });
+const ask = (send: typeof fetch) =>
+  createJevSelector({ apiKey: "test-key", fetch: send }).select("Stack?");
+
+test("sends one pinned request with the three questions", async () => {
+  const { calls, send } = fakeFetch(ok(ANSWERS));
+
+  await expect(ask(send)).resolves.toEqual({
+    topics: { stack: 0.7, cloud: 0.3 },
+    fits: 0.98,
+    language: { code: "pt", probability: 1 },
+  });
+
+  expect(calls).toHaveLength(1);
+  const [{ url, init }] = calls;
+  expect(url).toBe("https://api.typesafe.ai/v1/systemone");
+  expect(init.method).toBe("POST");
+  expect(init.headers).toMatchObject({ authorization: "Bearer test-key" });
+  expect(init.signal).toBeInstanceOf(AbortSignal);
+
+  const body = JSON.parse(String(init.body));
+  expect(body.model).toBe("jev-1.16.0");
+  expect(body.state).toEqual({
+    context:
+      "Visitors of Fernando Carvalho's portfolio website type questions about him. 'He' or no subject means Fernando.",
+    question: "Stack?",
+  });
+  expect(Object.keys(body.questions)).toEqual(["topic", "fits", "language"]);
+  expect(Object.keys(body.questions.topic.criteria)).toEqual([...TOPIC_IDS]);
+  expect(body.questions.fits.type).toBe("noul");
+  expect(body.questions.fits.instructions).toContain(
+    "Could one of these topics directly answer `question`? Topics: greeting: hello, thanks, goodbye, small talk with no question; about_bot: ",
+  );
+  expect(Object.keys(body.questions.language.criteria)).toEqual(["en", "pt", "es", "other"]);
+});
+
+const MALFORMED: Record<string, Response> = {
+  "not JSON": new Response("<html>"),
+  "no answers": Response.json({}),
+  "null body": Response.json(null),
+  "no topic": ok({ ...ANSWERS, topic: undefined }),
+  "unknown topics only": ok({
+    ...ANSWERS,
+    topic: { probabilities: { nonsense: 1 } },
+  }),
+  "text probability": ok({
+    ...ANSWERS,
+    topic: { probabilities: { stack: "1" } },
+  }),
+  "noul out of range": ok({ ...ANSWERS, fits: { noul: 2 } }),
+  "unknown language": ok({
+    ...ANSWERS,
+    language: { choice: "fr", probabilities: { fr: 1 } },
+  }),
+};
+
+for (const [name, response] of Object.entries(MALFORMED)) {
+  test(`rejects a malformed response: ${name}`, async () => {
+    await expect(ask(fakeFetch(response).send)).rejects.toThrow();
+  });
+}
+
+test("does not retry a 4xx", async () => {
+  for (const status of [400, 401, 422, 429]) {
+    const { calls, send } = fakeFetch(new Response("", { status }));
+    await expect(ask(send)).rejects.toThrow(String(status));
+    expect(calls).toHaveLength(1);
+  }
+});
+
+test("retries a server error once, within the same deadline", async () => {
+  const recovered = fakeFetch(new Response("", { status: 503 }), ok(ANSWERS));
+  await expect(ask(recovered.send)).resolves.toMatchObject({ fits: 0.98 });
+  expect(recovered.calls[1].init.signal).toBe(recovered.calls[0].init.signal);
+
+  const down = fakeFetch(new Response("", { status: 500 }));
+  await expect(ask(down.send)).rejects.toThrow("500");
+  expect(down.calls).toHaveLength(2);
+});
+
+test("passes network failures and timeouts on", async () => {
+  const timeout = new DOMException("timed out", "TimeoutError");
+
+  await expect(ask(fakeFetch(timeout).send)).rejects.toThrow("timed out");
+});
+
+test("the factory picks the provider from the environment", () => {
+  const offline = createAnswerSelector({});
+  const jev = createAnswerSelector({ TYPESAFE_API_KEY: "test-key" });
+
+  expect(offline).not.toBeNull();
+  expect(jev).not.toBeNull();
+  expect(jev).not.toBe(offline);
+  expect(createAnswerSelector({ CHAT_PROVIDER: "offline", TYPESAFE_API_KEY: "k" })).toBe(offline);
+  expect(createAnswerSelector({ CHAT_PROVIDER: "jev" })).toBeNull();
+  expect(createAnswerSelector({ CHAT_PROVIDER: "nope" })).toBeNull();
+});

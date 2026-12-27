@@ -1,0 +1,365 @@
+import { readdirSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import type { Locator, Page } from "@playwright/test";
+import { en } from "../src/chat/content/en";
+import { es } from "../src/chat/content/es";
+import { pt } from "../src/chat/content/pt";
+import { COPY, LOCALES } from "./copy";
+import { test, expect } from "./fixtures";
+import { NavBar } from "./pages/nav-bar";
+
+const CONTENT = { en, es, pt };
+
+const QUESTIONS = {
+  en: {
+    free: "Which databases does he know?",
+    sensitive: "What is his salary?",
+  },
+  pt: {
+    free: "Quais bancos de dados ele conhece?",
+    sensitive: "Qual é o salário dele?",
+  },
+  es: {
+    free: "¿Qué bases de datos conoce?",
+    sensitive: "¿Cuál es su salario?",
+  },
+} as const;
+
+type LocaleCode = (typeof LOCALES)[number];
+
+function chat(page: Page, locale: LocaleCode = "en") {
+  const copy = COPY[locale];
+  const dialog = page.getByRole("dialog", { name: copy.CHAT_TITLE });
+  const launcher = page.getByRole("button", { name: copy.CHAT_LAUNCHER });
+  const input = dialog.getByRole("textbox", { name: copy.CHAT_INPUT });
+  const log = dialog.getByRole("log");
+
+  return {
+    dialog,
+    launcher,
+    input,
+    log,
+    send: dialog.getByRole("button", { name: copy.CHAT_SEND, exact: true }),
+    close: dialog.getByRole("button", { name: copy.CHAT_CLOSE }),
+    chips: dialog.getByRole("list").getByRole("button"),
+    answer: (text: string) => log.getByText(text, { exact: true }),
+    async open() {
+      await launcher.click();
+      await expect(input).toBeFocused();
+    },
+    async ask(question: string) {
+      await input.fill(question);
+      await input.press("Enter");
+    },
+  };
+}
+
+function countChatRequests(page: Page) {
+  const requests: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("/api/chat")) requests.push(request.url());
+  });
+
+  return requests;
+}
+
+// The rate limit is per visitor, so every test is a different one.
+test.beforeEach(async ({ page }, testInfo) => {
+  await page.setExtraHTTPHeaders({ "x-forwarded-for": testInfo.testId });
+});
+
+for (const locale of LOCALES) {
+  test.describe(`chat (${locale})`, () => {
+    const content = CONTENT[locale];
+
+    test.beforeEach(async ({ page }) => {
+      await page.goto(`/${locale}`);
+    });
+
+    test("opens on request, closes with × or Esc and returns focus", async ({
+      page,
+    }) => {
+      const { dialog, launcher, close, chips, answer, open } = chat(page, locale);
+      await expect(dialog).toHaveCount(0);
+
+      await open();
+      await expect(answer(COPY[locale].CHAT_GREETING)).toBeVisible();
+      await expect(chips).toHaveText(Object.values(content.suggestions));
+      await expect(dialog.getByRole("link")).toHaveText(["WhatsApp", "Email"]);
+      // A trial click fails when something else, like the footer, covers the target.
+      for (const link of await dialog.getByRole("link").all()) {
+        const { height } = (await link.boundingBox())!;
+        await link.click({ trial: true, position: { x: 12, y: height - 3 } });
+      }
+
+      await close.click();
+      await expect(dialog).toHaveCount(0);
+      await expect(launcher).toBeFocused();
+
+      await open();
+      await page.keyboard.press("Escape");
+      await expect(dialog).toHaveCount(0);
+      await expect(launcher).toBeFocused();
+    });
+
+    test("answers a suggestion without any request", async ({ page }) => {
+      const requests = countChatRequests(page);
+      const { input, chips, answer, open } = chat(page, locale);
+      await open();
+
+      await chips.filter({ hasText: content.suggestions.stack }).click();
+
+      await expect(answer(content.answers.stack)).toBeVisible();
+      await expect(chips).toHaveCount(4);
+      await expect(input).toBeFocused();
+      expect(requests).toEqual([]);
+    });
+
+    test("answers free, unknown and sensitive questions", async ({ page }) => {
+      const { input, answer, open, ask } = chat(page, locale);
+      await open();
+
+      await ask(QUESTIONS[locale].free);
+      await expect(answer(content.answers.back_end)).toBeVisible();
+      await expect(input).toHaveValue("");
+
+      await ask("xyzzy plugh?");
+      await expect(answer(content.answers.unknown)).toBeVisible();
+
+      await ask(QUESTIONS[locale].sensitive);
+      await expect(answer(content.answers.salary)).toBeVisible();
+    });
+
+    test("keeps suggestions and contacts when the request fails", async ({
+      page,
+    }) => {
+      await page.route("**/api/chat", (route) =>
+        route.fulfill({ status: 500, body: "" }),
+      );
+      const { dialog, chips, answer, open, ask } = chat(page, locale);
+      await open();
+
+      await ask(QUESTIONS[locale].free);
+      await expect(answer(content.answers.unavailable)).toBeVisible();
+
+      await chips.first().click();
+      await expect(answer(content.answers.overview)).toBeVisible();
+      await expect(dialog.getByRole("link")).toHaveCount(2);
+    });
+  });
+}
+
+test("shows that it is waiting and sends one question at a time", async ({
+  page,
+}) => {
+  const requests = countChatRequests(page);
+  let release = () => {};
+  const held = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/api/chat", async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.goto("/en");
+  const { input, send, log, answer, open, ask } = chat(page);
+  await open();
+
+  await ask(QUESTIONS.en.free);
+  await expect(log.getByText(COPY.en.CHAT_TYPING)).toBeAttached();
+  await ask("What has he built?");
+  await expect(send).toHaveAttribute("aria-disabled", "true");
+  await expect(input).toHaveValue("What has he built?");
+  expect(requests).toHaveLength(1);
+
+  release();
+  await expect(answer(en.answers.back_end)).toBeVisible();
+  await expect(log.getByText(COPY.en.CHAT_TYPING)).toHaveCount(0);
+  await expect(input).toHaveAttribute("maxlength", "300");
+});
+
+test("answers in the language of the question", async ({ page }) => {
+  await page.goto("/en");
+  const { answer, open, ask } = chat(page);
+  await open();
+
+  await ask(QUESTIONS.pt.free);
+
+  await expect(answer(pt.answers.back_end)).toHaveAttribute("lang", "pt");
+});
+
+async function tabTo(page: Page, target: Locator, key = "Tab") {
+  for (let presses = 0; presses < 40; presses += 1) {
+    await page.keyboard.press(key);
+    if (await target.evaluate((el) => el === document.activeElement)) return;
+  }
+  await expect(target).toBeFocused();
+}
+
+test("works with the keyboard only", async ({ page }) => {
+  await page.goto("/en/about");
+  const { dialog, launcher, input, chips, answer } = chat(page);
+
+  await tabTo(page, launcher);
+  await page.keyboard.press("Enter");
+  await expect(input).toBeFocused();
+
+  await page.keyboard.type(QUESTIONS.en.free);
+  await page.keyboard.press("Enter");
+  await expect(answer(en.answers.back_end)).toBeVisible();
+
+  await tabTo(page, chips.filter({ hasText: en.suggestions.location }), "Shift+Tab");
+  await page.keyboard.press("Space");
+  await expect(answer(en.answers.location)).toBeVisible();
+  await expect(input).toBeFocused();
+
+  await tabTo(page, dialog.getByRole("link", { name: "Email" }));
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  await expect(launcher).toBeFocused();
+});
+
+test("keeps the conversation across pages and languages until a reload", async ({
+  page,
+  viewport,
+}) => {
+  await page.goto("/en");
+  const nav = new NavBar(page);
+  const english = chat(page);
+  await english.open();
+  await english.chips.first().click();
+
+  if ((viewport?.width ?? 0) < 640) await nav.hamburger.click();
+  await nav.link("About me").click();
+  await expect(page).toHaveURL(/\/en\/about$/);
+  await expect(english.answer(en.answers.overview)).toBeVisible();
+
+  await nav.selectLocale("pt");
+  const portuguese = chat(page, "pt");
+  await expect(portuguese.launcher).toBeVisible();
+  if (await portuguese.dialog.isHidden()) await portuguese.open();
+  await expect(portuguese.answer(en.answers.overview)).toBeVisible();
+  await expect(portuguese.chips).toHaveCount(4);
+
+  await page.reload();
+  await portuguese.open();
+  await expect(portuguese.answer(en.answers.overview)).toHaveCount(0);
+  await expect(portuguese.chips).toHaveCount(5);
+});
+
+async function overlaps(launcher: Locator, others: Locator) {
+  const a = (await launcher.boundingBox())!;
+  const found: string[] = [];
+  for (const other of await others.all()) {
+    const b = (await other.boundingBox())!;
+    const apart =
+      a.x + a.width <= b.x ||
+      b.x + b.width <= a.x ||
+      a.y + a.height <= b.y ||
+      b.y + b.height <= a.y;
+    if (!apart) found.push(await other.innerText());
+  }
+
+  return found;
+}
+
+async function scrollToEnd(page: Page) {
+  await page.evaluate(() => {
+    for (const element of [document.scrollingElement!, ...document.querySelectorAll("main section")]) {
+      element.scrollTop = element.scrollHeight;
+    }
+  });
+}
+
+test("the launcher covers neither the contact buttons nor the footer text", async ({
+  page,
+}) => {
+  for (const locale of LOCALES) {
+    for (const path of ["", "/about", "/projects"]) {
+      await page.goto(`/${locale}${path}`);
+      await page.evaluate(() => document.fonts.ready);
+      const { launcher } = chat(page, locale);
+      const footerText = page.getByRole("contentinfo").locator("span");
+      const contacts = page.getByRole("main").getByRole("link");
+
+      if (!path) expect(await overlaps(launcher, contacts)).toEqual([]);
+      await scrollToEnd(page);
+      if (!path) expect(await overlaps(launcher, contacts)).toEqual([]);
+      expect(await overlaps(launcher, footerText), `/${locale}${path}`).toEqual([]);
+    }
+  }
+});
+
+function topElementIsInside(target: Locator, selector: string) {
+  return target.evaluate((element, within) => {
+    const box = element.getBoundingClientRect();
+    const top = document.elementFromPoint(
+      box.x + box.width / 2,
+      box.y + box.height / 2,
+    );
+    return Boolean(top?.closest(within));
+  }, selector);
+}
+
+test("the menu drawer covers the chat and suspends it", async ({
+  page,
+  viewport,
+}) => {
+  test.skip((viewport?.width ?? 0) >= 640, "drawer only below 640px");
+  await page.goto("/en/about");
+  const nav = new NavBar(page);
+  const root = page.locator("[data-chat-root]");
+  const { launcher } = chat(page);
+  expect(await topElementIsInside(launcher, "[data-chat-root]")).toBe(true);
+
+  await nav.hamburger.click();
+  await expect(nav.closeButton).toBeVisible();
+  await expect(root).toHaveAttribute("inert", "");
+  expect(await topElementIsInside(launcher, "[data-chat-root]")).toBe(false);
+
+  await page.keyboard.press("Escape");
+  await expect(root).not.toHaveAttribute("inert", "");
+});
+
+test.describe("client bundle", () => {
+  test.skip(({ isMobile }) => isMobile, "one build, one check");
+
+  const SERVER_ONLY = [
+    "TYPESAFE_API_KEY",
+    "CHAT_PROVIDER",
+    "api.typesafe.ai",
+    "jev-1.16.0",
+    "small talk with no question",
+    "portfolio website type questions",
+    "pretensao salarial",
+  ];
+  const ANSWER_MARK = "working as a developer since 2022. He builds";
+
+  test("has no secret and no answer-selection code", () => {
+    const root = fileURLToPath(new URL("../.next/static", import.meta.url));
+    const files = readdirSync(root, { recursive: true, encoding: "utf8" })
+      .filter((file) => /\.(js|map|json)$/.test(file))
+      .map((file) => readFileSync(`${root}/${file}`, "utf8"));
+    const bundle = files.join("\n");
+
+    expect(bundle).toContain(ANSWER_MARK);
+    for (const text of SERVER_ONLY) expect(bundle).not.toContain(text);
+  });
+
+  test("downloads the answers only when the panel is opened", async ({
+    page,
+  }) => {
+    const scripts: Promise<string>[] = [];
+    page.on("response", (response) => {
+      if (response.url().endsWith(".js")) scripts.push(response.text());
+    });
+    const loaded = async () => (await Promise.all(scripts)).join("\n");
+
+    await page.goto("/en");
+    await page.waitForLoadState("networkidle");
+    expect(await loaded()).not.toContain(ANSWER_MARK);
+
+    await chat(page).open();
+    await expect.poll(loaded).toContain(ANSWER_MARK);
+  });
+});

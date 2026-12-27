@@ -1,5 +1,10 @@
-.shellLayer {
+.headerLayer {
   z-index: 2;
+}
+
+/* Below the header layer, so the open chat panel can sit over the footer. */
+.footerLayer {
+  z-index: 1;
 }
 
 .main {

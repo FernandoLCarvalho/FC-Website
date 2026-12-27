@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import Icon, { type IconName } from ".";
 
-const iconNames: IconName[] = ["file", "linkedin", "github", "envelope", "whatsapp"];
+const iconNames: IconName[] = ["file", "linkedin", "github", "envelope", "whatsapp", "comment"];
 
 const meta = {
   title: "UI/Icon",

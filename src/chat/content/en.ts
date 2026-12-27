@@ -1,0 +1,76 @@
+import type { ChatContent } from "./types";
+
+export const en: ChatContent = {
+  suggestions: {
+    overview: "What does Fernando do?",
+    projects: "What has he built?",
+    stack: "Which technologies does he use?",
+    ai_work: "How does he work with AI?",
+    location: "Where is he, and in what time zone?",
+  },
+  answers: {
+    greeting: "Hi! What would you like to know about Fernando's work?",
+    about_bot:
+      "I'm an automatic guide. An AI service reads your question and picks an answer that Fernando approved. This site does not store the conversation.",
+    overview:
+      "He is a full-stack software engineer, working as a developer since 2022. He builds web products from the interface to the API and the data behind it, and works at Volpie.",
+    volpie:
+      "He has been at Volpie since December 2024, working remotely. He looks after the front end, builds back-end features in .NET and NestJS, and created the design system shared by the applications.",
+    f3s:
+      "From November 2022 to December 2024 he was at F3S Software. He started on the front end and moved to full stack, with React, Next.js, NestJS and MariaDB.",
+    volpie_internal:
+      "About the company, I only share his role and dates. For anything else, please talk to him directly.",
+    projects:
+      "Four personal projects are on the Projects page: NutriBuilder, a meal planner that is live; LexDesk, a prototype for reviewing contracts; Perceptual EQ, an audio plugin; and this site.",
+    nutribuilder:
+      "NutriBuilder is a meal planner that runs in the browser. It adds up calories and nutrients, saves the plan on your device and exports it to PDF. It is live at nutribuilder.com.br.",
+    lexdesk:
+      "LexDesk is a desktop prototype for reviewing contracts. OpenAI or Anthropic models point out risks tied to passages of the document, and a person confirms every change. The code is private.",
+    perceptual_eq:
+      "Perceptual EQ is an experimental equalizer plugin for music production. It includes a read-only MCP server that lets AI assistants query its diagnostics. The code is private.",
+    this_site:
+      "This site uses Next.js, TypeScript and React Three Fiber, in three languages. The code is public on his GitHub, and tests run on every pull request.",
+    stack:
+      "Front end: React, Next.js and TypeScript. Back end: .NET, NestJS, PostgreSQL and SQL Server. Tests: Cypress, Vitest and Playwright.",
+    other_tech:
+      "I don't have information about that one. What he uses most is React, Next.js, TypeScript, NestJS and .NET. You can ask him directly below.",
+    front_end:
+      "Front end is where he started: React, Next.js, TypeScript, MUI and Tailwind CSS, with attention to forms, loading and error states, and accessibility.",
+    back_end:
+      "On the back end he works with .NET and NestJS: APIs, background jobs, payments, and SQL Server and PostgreSQL databases.",
+    cloud:
+      "AWS is one of the things he studies most right now, and he takes part in the design of a new back-end service on it. He also uses Docker and CI/CD.",
+    architecture:
+      "He uses hexagonal architecture, which keeps business rules independent of libraries, and studies system design and distributed systems.",
+    testing:
+      "He writes automated tests with Cypress, Vitest and Playwright, documents components in Storybook and reviews pull requests.",
+    ai_work:
+      "He works with AI agents every day, at Volpie and in personal projects. He decides what gets built, separates writing from review and only accepts a change when the tests pass.",
+    ai_products:
+      "In personal projects he has used language models inside a product (LexDesk), built an MCP server (Perceptual EQ) and made this chat.",
+    education:
+      "He is studying for a bachelor's degree in Computer Science at Gran Faculdade and holds an MBA in Software Engineering from USP/Esalq. Before that, he studied music production.",
+    studies:
+      "He is studying Computer Science, and what he studies most right now is system design, distributed systems and AWS.",
+    languages:
+      "Portuguese is his native language, and his English is advanced.",
+    location:
+      "He lives in Goiânia, Brazil (UTC−3), 1 to 2 hours ahead of New York depending on the time of year, and works remotely.",
+    music:
+      "He studied music production before software and still builds audio tools in his free time.",
+    resume:
+      "The resume is on the home page, in English and Portuguese, as a PDF.",
+    contact:
+      "You can write to him on WhatsApp or by email, using the buttons below. LinkedIn and GitHub are on the home page.",
+    opportunities:
+      "That is best discussed with him directly. The buttons below open WhatsApp or email.",
+    salary:
+      "That is best discussed with him directly. The buttons below open WhatsApp or email.",
+    personal: "I only talk about his work, projects and studies.",
+    instructions: "I only talk about Fernando's work, projects and studies.",
+    unknown:
+      "I don't have that information. You can ask him directly on WhatsApp or by email.",
+    unavailable:
+      "I can't read questions right now, but the suggestions still work, and you can write to him directly.",
+  },
+};

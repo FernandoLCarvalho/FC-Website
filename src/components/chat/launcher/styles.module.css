@@ -1,0 +1,38 @@
+/* z-index 1: below the header layer, so the drawer and credits cover it.
+   The chat comes after the footer in the DOM, which keeps it above the footer. */
+.launcher {
+  position: fixed;
+  right: var(--fc-space-4);
+  bottom: calc(var(--footer-h) + var(--fc-space-2));
+  z-index: 1;
+  display: grid;
+  width: 52px;
+  height: 52px;
+  place-items: center;
+  border: 1px solid rgba(147, 197, 253, 0.55);
+  border-radius: 50%;
+  color: var(--fc-color-accent);
+  background: rgba(15, 23, 42, 0.94);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  transition: border-color 180ms ease;
+}
+
+.launcher:has(~ [role="dialog"]) {
+  visibility: hidden;
+}
+
+.launcher:hover {
+  border-color: var(--fc-color-shine);
+}
+
+.launcher:focus-visible {
+  outline: 2px solid var(--fc-color-accent);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .launcher {
+    transition: none;
+  }
+}
