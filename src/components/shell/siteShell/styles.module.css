@@ -1,0 +1,9 @@
+.shellLayer {
+  z-index: 2;
+}
+
+.main {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}

@@ -9,8 +9,7 @@
   align-items: center;
   flex-direction: column;
 }
-.section,
-.map {
+.section {
   margin-top: var(--fc-space-section);
 }
 .start {
@@ -18,9 +17,4 @@
 }
 .center {
   text-align: center;
-}
-@media (max-width: 720px) {
-  .map {
-    margin-top: 56px;
-  }
 }

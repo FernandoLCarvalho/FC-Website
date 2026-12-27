@@ -287,6 +287,11 @@
   .header {
     padding-inline: var(--fc-space-2);
   }
+
+  /* Native selects and text are wider on Linux and Windows. */
+  .navList {
+    font-size: 0.9375rem;
+  }
 }
 
 .drawerClosePlacement {

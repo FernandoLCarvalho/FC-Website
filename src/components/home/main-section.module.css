@@ -133,6 +133,7 @@
 @media (max-width: 720px) {
   .article {
     margin: 0 22px;
+    padding-top: var(--fc-space-4);
   }
 
   .paragraph {
@@ -150,6 +151,10 @@
     width: 100%;
     max-width: 420px;
     margin: var(--fc-space-8) 0 34px;
+  }
+
+  .contactActions > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
   }
 }
 

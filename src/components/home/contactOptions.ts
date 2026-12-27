@@ -1,5 +1,6 @@
-import { contact } from "@/constants/contact";
+import { contact, resumePath } from "@/constants/contact";
 import type { IconName } from "@components/ui/icon";
+import type { Locale } from "@/utils/i18n/locale";
 
 function buildWhatsAppContactUrl(message: string) {
   const phoneNumber = contact.whatsAppPhoneNumber;
@@ -13,47 +14,55 @@ function mailToContactUrl(email: string, subject: string) {
 }
 
 export type ContactOption = {
-  id: IconName;
-  href: string | null;
+  href: string;
   icon: IconName;
   label: string;
+  hrefLang?: Locale;
 };
 
 export function buildContactOptions(
   t: (
     key:
-      | "WHATSAPP_CONTACT"
-      | "WHATSAPP_CTA"
+      | "RESUME_CTA"
+      | "LINKEDIN_CTA"
+      | "GITHUB_CTA"
       | "EMAIL_SUBJECT"
       | "EMAIL_CTA"
-      | "GITHUB_CTA"
-      | "LINKEDIN_CTA",
+      | "WHATSAPP_CONTACT"
+      | "WHATSAPP_CTA",
   ) => string,
+  locale: Locale,
 ): readonly ContactOption[] {
-  return [
+  const options: readonly ContactOption[] = [
     {
-      id: "whatsapp",
-      icon: "whatsapp",
-      href: buildWhatsAppContactUrl(t("WHATSAPP_CONTACT")),
-      label: t("WHATSAPP_CTA"),
+      icon: "file",
+      href: resumePath(locale),
+      // Only the Portuguese and English resumes exist.
+      hrefLang: locale === "pt" ? "pt" : "en",
+      label: t("RESUME_CTA"),
     },
     {
-      id: "envelope",
-      icon: "envelope",
-      href: mailToContactUrl(contact.email, t("EMAIL_SUBJECT")),
-      label: t("EMAIL_CTA"),
+      icon: "linkedin",
+      href: contact.linkedInUrl,
+      label: t("LINKEDIN_CTA"),
     },
     {
-      id: "github",
       icon: "github",
       href: contact.githubUrl,
       label: t("GITHUB_CTA"),
     },
     {
-      id: "linkedin",
-      icon: "linkedin",
-      href: contact.linkedInUrl,
-      label: t("LINKEDIN_CTA"),
+      icon: "envelope",
+      href: mailToContactUrl(contact.email, t("EMAIL_SUBJECT")),
+      label: t("EMAIL_CTA"),
     },
   ];
+  const whatsAppUrl = buildWhatsAppContactUrl(t("WHATSAPP_CONTACT"));
+
+  return whatsAppUrl
+    ? [
+        ...options,
+        { icon: "whatsapp", href: whatsAppUrl, label: t("WHATSAPP_CTA") },
+      ]
+    : options;
 }

@@ -2,11 +2,11 @@
 
 import dynamic from "next/dynamic";
 import localStyles from "./main-section.module.css";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { CSSProperties } from "react";
 import { buildContactOptions } from "./contactOptions";
 import { useContactWheelForwarding } from "./hook/useContactWheelForwarding";
-import Button from "@components/ui/button";
+import ContactLink from "@components/ui/contactLink";
 import Eyebrow from "@components/ui/eyebrow";
 import Icon from "@components/ui/icon";
 
@@ -16,9 +16,10 @@ const StarClusterScene = dynamic(
 
 export default function MainSection() {
   const t = useTranslations();
+  const locale = useLocale();
   const homeName = t("HOME_NAME");
   const homeNameWords = homeName.split(" ");
-  const contactOptions = buildContactOptions(t);
+  const contactOptions = buildContactOptions(t, locale);
   const sectionRef = useContactWheelForwarding();
 
   return (
@@ -54,24 +55,19 @@ export default function MainSection() {
           ))}
         </h1>
 
-        <p className={localStyles.paragraph}>{t("BUILDING_SOLUTIONS")}</p>
-        <p className={localStyles.credential}>{t("HOME_VOLPIE_CREDENTIAL")}</p>
+        <p className={localStyles.paragraph}>{t("HOME_PITCH")}</p>
+        <p className={localStyles.credential}>{t("HOME_SECOND_LINE")}</p>
 
         <div className={localStyles.contactActions}>
           {contactOptions.map((option) => (
-            <Button
-              key={option.id}
+            <ContactLink
+              key={option.icon}
+              href={option.href}
+              hrefLang={option.hrefLang}
               startIcon={<Icon name={option.icon} />}
-              disabled={!option.href}
-              onClick={() => {
-                if (!option.href) return;
-
-                window.open(option.href, "_blank", "noopener,noreferrer");
-              }}
-              type="button"
             >
               {option.label}
-            </Button>
+            </ContactLink>
           ))}
         </div>
       </article>

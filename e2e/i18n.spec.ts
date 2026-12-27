@@ -1,11 +1,12 @@
 import { test, expect } from "./fixtures";
+import { COPY } from "./copy";
 import { HomePage } from "./pages/home-page";
 import { NavBar, type LocaleCode } from "./pages/nav-bar";
 
 const HOME_ROLE: Record<LocaleCode, string> = {
-  en: "Software Engineer · Full-stack with .NET, React and Azure",
-  pt: "Software Engineer · Full-stack com .NET, React e Azure",
-  es: "Software Engineer · Full-stack con .NET, React y Azure",
+  en: "Full-stack Software Engineer",
+  pt: "Engenheiro de software full-stack",
+  es: "Ingeniero de software full-stack",
 };
 
 test.describe("i18n", () => {
@@ -52,7 +53,8 @@ test.describe("i18n", () => {
       await nav.selectLocale(locale);
       await expect(page).toHaveURL(new RegExp(`/${locale}$`));
       await expect(page.locator("html")).toHaveAttribute("lang", locale);
-      await expect(page.getByText(HOME_ROLE[locale])).toBeVisible();
+      await expect(page).toHaveTitle(COPY[locale].META_HOME_TITLE);
+      await expect(page.getByRole("main").getByText(HOME_ROLE[locale])).toBeVisible();
     }
   });
 

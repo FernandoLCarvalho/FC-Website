@@ -76,6 +76,7 @@ export default defineConfig({
       // WhatsApp enabled (fake number) and no Google Maps key (about page shows the text fallback).
       NEXT_PUBLIC_PHONE_NUMBER: "5562999999999",
       NEXT_PUBLIC_API_KEY: "",
+      NEXT_PUBLIC_SITE_URL: "",
     },
   },
 });

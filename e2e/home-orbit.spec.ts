@@ -63,7 +63,7 @@ test.describe("home orbit interaction", () => {
     const initial = await settledImage(home.canvas);
     const box = await home.canvas.boundingBox();
     expect(box).not.toBeNull();
-    // An uncovered corner of the canvas avoids the interactive contact buttons.
+    // An uncovered corner of the canvas avoids the interactive contact links.
     const x = box!.x + 80;
     const y = box!.y + 80;
     await page.mouse.move(x, y);

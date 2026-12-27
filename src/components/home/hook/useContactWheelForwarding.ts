@@ -3,7 +3,7 @@ import { useEffect, useRef } from "react";
 const PAGE_SCROLL_MEDIA_QUERY =
   "(orientation: landscape) and (max-height: 560px) and (pointer: coarse)";
 
-/** Forward contact-button wheel gestures to the scene, except touch landscape scrolling. */
+/** Forward contact-link wheel gestures to the scene, except touch landscape scrolling. */
 export function useContactWheelForwarding() {
   const sectionRef = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -11,7 +11,7 @@ export function useContactWheelForwarding() {
     if (!section) return;
     const onWheel = (event: WheelEvent) => {
       if (window.matchMedia(PAGE_SCROLL_MEDIA_QUERY).matches) return;
-      if (!(event.target instanceof Element) || !event.target.closest("button"))
+      if (!(event.target instanceof Element) || !event.target.closest("a"))
         return;
       const canvas = section.querySelector("canvas");
       if (!canvas) return;

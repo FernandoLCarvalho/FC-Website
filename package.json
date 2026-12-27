@@ -8,6 +8,7 @@
     "build": "next build",
     "start": "next start -p 3001",
     "lint": "eslint .",
+    "resume:build": "node scripts/build-resume.mjs",
     "test:e2e": "node scripts/run-e2e.mjs",
     "test:e2e:headed": "HEADED=1 playwright test --headed",
     "test:e2e:update": "playwright test --update-snapshots",

@@ -1,14 +1,14 @@
 import { test, expect } from "./fixtures";
 import { NavBar } from "./pages/nav-bar";
 import { ProjectsPage } from "./pages/projects-page";
-import { readFileSync } from "node:fs";
+import { COPY } from "./copy";
+import { prototypes, WEBSITE } from "../src/constants/projects";
 
-const COPY = Object.fromEntries(
-  ["en", "pt", "es"].map((locale) => [
-    locale,
-    JSON.parse(readFileSync(new URL(`../messages/${locale}.json`, import.meta.url), "utf8")) as Record<string, string>,
-  ]),
-);
+const NUTRIBUILDER_URL = {
+  en: "https://nutribuilder.com.br/en",
+  pt: "https://nutribuilder.com.br/",
+  es: "https://nutribuilder.com.br/es",
+} as const;
 
 test.describe("projects", () => {
   for (const locale of ["en", "pt", "es"] as const) {
@@ -20,20 +20,37 @@ test.describe("projects", () => {
 
       await expect(projects.title).toHaveText(copy.PROJECTS);
       await expect(projects.card).toBeVisible();
-      await expect(page.getByRole("article")).toHaveCount(1);
+      await expect(page.getByRole("article")).toHaveCount(4);
+      await expect(page.getByRole("heading", { level: 3 })).toHaveText([
+        "NutriBuilder",
+        ...prototypes.map((project) => project.name),
+        copy.PROJECT_WEBSITE_NAME,
+      ]);
+      await expect(page.getByRole("main")).toContainText(copy.PROJECTS_DESCRIPTION);
       await expect(projects.card).toContainText(copy.PROJECT_NUTRIBUILDER_DESCRIPTION);
       await expect(projects.card.getByRole("heading", { level: 3 })).toHaveText("NutriBuilder");
       await expect(projects.image).toHaveAttribute("alt", copy.PROJECT_NUTRIBUILDER_IMAGE_ALT);
       await expect.poll(() => projects.image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
-      await expect(projects.image).toHaveAttribute("src", /projects%2Fnutribuilder\.webp/);
+      await expect(projects.image).toHaveAttribute("src", new RegExp(`projects%2Fnutribuilder-${locale}\\.webp`));
       await expect(projects.visitLink).toHaveText(copy.PROJECT_NUTRIBUILDER_VISIT);
-      await expect(projects.visitLink).toHaveAttribute("href", "https://nutribuilder.com.br/");
+      await expect(projects.visitLink).toHaveAttribute("href", NUTRIBUILDER_URL[locale]);
       await expect(projects.visitLink).toHaveAttribute("target", "_blank");
       await expect(projects.visitLink).toHaveAttribute("rel", "noopener noreferrer");
       await expect(projects.card.locator("time")).toHaveAttribute("datetime", "2026-10-07");
+      for (const project of prototypes) {
+        const card = page.getByRole("article", { name: project.name });
+        await expect(card).toContainText(copy[project.descriptionKey]);
+        await expect(card).toContainText(copy[project.statusKey]);
+        await expect(card.getByRole("listitem")).toHaveText([...project.tools]);
+        await expect(card.getByRole("link")).toHaveCount(0);
+        await expect(card.getByRole("img")).toHaveCount(0);
+      }
+      const website = page.getByRole("article", { name: copy.PROJECT_WEBSITE_NAME });
+      await expect(website).toContainText(copy.PROJECT_WEBSITE_DESCRIPTION);
+      await expect(website.getByRole("link", { name: copy.PROJECT_WEBSITE_LINK })).toHaveAttribute("href", WEBSITE.repositoryUrl);
       await expect(page.getByRole("main")).not.toContainText(/volpie/i);
-      await expect(page).toHaveTitle(`${copy.PROJECTS} | Fernando Carvalho`);
-      await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", copy.PROJECT_NUTRIBUILDER_DESCRIPTION);
+      await expect(page).toHaveTitle(copy.META_PROJECTS_TITLE);
+      await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", copy.META_PROJECTS_DESCRIPTION);
       await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     });
 
