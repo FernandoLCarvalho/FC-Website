@@ -1,5 +1,6 @@
 import { test, expect } from "./fixtures";
 import { HomePage } from "./pages/home-page";
+import { COPY } from "./copy";
 
 const CONTACT_COPY = [
   {
@@ -31,10 +32,9 @@ test.describe("home", () => {
     await home.goto();
 
     await expect(home.heading).toHaveAccessibleName("Fernando Carvalho");
-    await expect(
-      page.getByText("Software Engineer · Full-stack with .NET, React and Azure"),
-    ).toBeVisible();
-    await expect(page.getByText(/I build React\/Next\.js product/)).toBeVisible();
+    for (const key of ["HOME_ROLE", "HOME_PITCH", "HOME_SECOND_LINE"]) {
+      await expect(page.getByText(COPY.en[key], { exact: true })).toBeVisible();
+    }
   });
 
   test("mounts the 3D canvas", async ({ page }) => {
@@ -85,6 +85,19 @@ test.describe("home", () => {
           await expect(link).not.toHaveAttribute("target");
         }
       }
+    });
+  }
+
+  for (const { locale, resume } of CONTACT_COPY) {
+    test(`the resume link serves a PDF (${locale})`, async ({ page }) => {
+      const home = new HomePage(page);
+      await home.goto(locale);
+      const href = await home.contactLinks.first().getAttribute("href");
+
+      expect(href).toBe(resume);
+      const response = await page.request.get(href!);
+      expect(response.status()).toBe(200);
+      expect(response.headers()["content-type"]).toBe("application/pdf");
     });
   }
 

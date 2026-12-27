@@ -55,8 +55,8 @@ export default function MainSection() {
           ))}
         </h1>
 
-        <p className={localStyles.paragraph}>{t("BUILDING_SOLUTIONS")}</p>
-        <p className={localStyles.credential}>{t("HOME_VOLPIE_CREDENTIAL")}</p>
+        <p className={localStyles.paragraph}>{t("HOME_PITCH")}</p>
+        <p className={localStyles.credential}>{t("HOME_SECOND_LINE")}</p>
 
         <div className={localStyles.contactActions}>
           {contactOptions.map((option) => (

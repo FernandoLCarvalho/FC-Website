@@ -3,9 +3,9 @@ import { HomePage } from "./pages/home-page";
 import { NavBar, type LocaleCode } from "./pages/nav-bar";
 
 const HOME_ROLE: Record<LocaleCode, string> = {
-  en: "Software Engineer · Full-stack with .NET, React and Azure",
-  pt: "Software Engineer · Full-stack com .NET, React e Azure",
-  es: "Software Engineer · Full-stack con .NET, React y Azure",
+  en: "Full-stack Software Engineer",
+  pt: "Engenheiro de software full-stack",
+  es: "Ingeniero de software full-stack",
 };
 
 test.describe("i18n", () => {

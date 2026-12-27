@@ -17,12 +17,12 @@ export default function LocationSection({
   labels,
 }: LocationSectionProps) {
   return (
-    <ContentSection width="narrow" spacing="map" align="center">
-      <SectionTitle as="h2" variant="section">
+    <ContentSection spacing="section">
+      <SectionTitle as="h2" variant="section" className={styles.heading}>
         {labels.title}
       </SectionTitle>
-      <p className={styles.mapDescription}>{labels.place}</p>
-      <p className={styles.mapDescription}>{labels.timeDifference}</p>
+      <p className={styles.text}>{labels.place}</p>
+      <p className={styles.text}>{labels.timeDifference}</p>
       {mapUrl && (
         <iframe
           src={mapUrl}

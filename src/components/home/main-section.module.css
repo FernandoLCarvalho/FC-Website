@@ -133,6 +133,7 @@
 @media (max-width: 720px) {
   .article {
     margin: 0 22px;
+    padding-top: var(--fc-space-4);
   }
 
   .paragraph {
