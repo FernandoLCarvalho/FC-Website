@@ -1,116 +1,77 @@
-# FC-Website
+# Fernando Carvalho's website
 
-**A Personal Presentation Website**
+[![CI](https://github.com/FernandoLCarvalho/FC-Website/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/FernandoLCarvalho/FC-Website/actions/workflows/ci.yml)
 
-This is my personal website, built to showcase my web development skills using Next.js 14. Through this project, I explore and demonstrate modern front-end techniques, including internationalization (i18n), component structuring best practices, and Dockerization.
+My portfolio, with a home page, an about page and a projects page in English, Portuguese and Spanish.
 
----
+Live at <https://fernando-carvalho-eosin.vercel.app>.
 
-## Table of Contents
-- [Project Overview](#project-overview)
-- [Features](#features)
-- [Folder Structure](#folder-structure)
-- [Technologies Used](#technologies-used)
-  - [React Three Fiber for 3D Animations](#react-three-fiber-for-3d-animations)
-  - [Internationalization](#internationalization)
-  - [Dockerization](#dockerization)
-- [Getting Started](#getting-started)
-  - [Installation](#installation)
-  - [Running the Project](#running-the-project)
+## Stack
 
----
+Next.js 16 (App Router), React 19, TypeScript, CSS Modules, next-intl, Three.js with React Three Fiber and drei, Storybook and Playwright.
 
-## Project Overview
+## Layout
 
-FC-Website is a Next.js-based personal site built to present my web development skills. This project emphasizes:
-- A modular structure with component-based design.
-- Comprehensive internationalization, making the site accessible in multiple languages.
-- Dockerization for streamlined setup and deployment.
-
----
-
-## Features
-
-- **3D Animated Scenes**: Engaging 3D animations created using React Three Fiber for enhanced interactivity.
-- **Internationalization**: Content is available in multiple languages, including English, Portuguese, and Spanish.
-- **Responsive Design**: Ensures accessibility across various devices.
-- **Dockerized Environment**: Fully containerized for a consistent and reliable environment setup.
-
----
-
-## Folder Structure
-
-This structure highlights the main folders related to functionality and i18n support.
-```bash
-.
-├── messages                   # Contains translation files for each language
-│   ├── en.json                # English translations
-│   ├── pt.json                # Portuguese translations
-│   └── es.json                # Spanish translations
-│
-├── src
-│   ├── i18n
-│   │   ├── routing.ts         # Route configuration for language handling
-│   │   └── request.ts         # Language-specific configuration for each request
-│   │
-│   ├── app
-│   │   ├── [locale]           # Dynamic directory for each language
-│   │   │   ├── layout.tsx     # Layout with internationalization support
-│   │   │   ├── components     # Holds components that may require language translation
-│   │   │   │   └── NavBar.tsx # Navigation component with language support
-│   │   │   └── page.tsx       # Main page
-│   │   ├──  favicon.ico       # Recognized by Next.js 14 for generating the site tab icon
-│       ├── scenes             # Contains 3D scenes using React Three Fiber
-│   │         └── starClusterScene.tsx # Main 3D animation scene
-│   │      
-│   │      
-
-├── public                     # Contains images for the project
-│
-└── README.md                  # Project documentation
+```text
+src/
+  app/[locale]/   pages and root layout
+  components/     about, home, projects, shell, three (3D scene), ui
+  constants/      career, contact, navigation, projects and technologies data
+  i18n/           locale routing and message loading
+  proxy.ts        locale middleware
+messages/         translations: en, es, pt
+public/           images, the 3D model and the resume PDFs
+resume/           HTML and CSS sources of the resumes
+e2e/              Playwright tests and visual baselines
+.storybook/       Storybook configuration and design token docs
 ```
 
-## React Three Fiber for 3D Animations
+## Running locally
 
-FC-Website uses React Three Fiber to create immersive 3D animations and scenes directly within the React component structure. This library allows smooth and highly customizable 3D animations, enhancing the user experience. The 3D models are imported as GLB files and rendered using a Canvas component, which integrates seamlessly with React’s rendering cycle.
+You need Node 24.21.0 or a later 24.x (`nvm use` reads `.nvmrc`).
 
-Key files and folders for 3D animations:
+```bash
+npm ci
+npm run dev        # http://localhost:3001
+```
 
-- **src/components/three/starClusterScene.tsx**: The main 3D scene rendered using React Three Fiber.
-- **models**: Folder containing 3D models (GLB files) for different animated scenes.
+Or with Docker:
 
-## Internationalization
+```bash
+docker compose up --build
+```
 
-The project leverages the `next-intl` library for internationalization, allowing dynamic language switching based on a language prefix (e.g., `/en`, `/pt`, `/es`). Each language's translations are stored in JSON files within the `messages` folder.
+## Environment variables
 
-- **Routing Configuration**: Managed by `routing.ts` and `request.ts` in the `i18n` folder to ensure consistent language-based routing across components.
+All are optional. Put them in `.env.local`. The `NEXT_PUBLIC_` prefix means **their values are visible to anyone in the browser**, so never put a secret there.
 
----
+| Name | Purpose | When missing |
+| --- | --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | Base URL for page metadata | The live URL is used |
+| `NEXT_PUBLIC_CONTACT_EMAIL` | Email link | A default in `src/constants/contact.ts` |
+| `NEXT_PUBLIC_GITHUB_URL` | GitHub link | A default in the same file |
+| `NEXT_PUBLIC_LINKEDIN_URL` | LinkedIn link | A default in the same file |
+| `NEXT_PUBLIC_PHONE_NUMBER` | Number for the WhatsApp button | The button is hidden |
+| `NEXT_PUBLIC_API_KEY` | Google Maps Embed API key (restrict it by referrer) | The about page shows the location as text, without the map |
 
-## Dockerization
+## Quality
 
-FC-Website is fully Dockerized, enabling easy setup and consistent environment management across various systems. Dockerization allows for quick deployment and smooth transitions between development and production environments.
+```bash
+npm run lint
+npm run typecheck
+npm run storybook                   # http://127.0.0.1:6006, with the accessibility addon
+npx playwright install chromium     # once
+npm run test:e2e                    # functional tests, then visual comparisons
+```
 
----
+The browser tests build the site and serve it on port 3100 (`E2E_PORT` changes it). They cover navigation, languages, the home, about and projects pages, the 3D scene, console errors, and accessibility behavior such as control names, keyboard focus and zoom.
 
-## Deployment
+CI runs lint, types, a dependency audit, the Storybook build and the functional tests in desktop, mobile and mobile landscape viewports. The visual baselines were captured on macOS, so those comparisons run locally. `npm run test:e2e:update` refreshes them.
 
-- **Link**: [Portfolio (Under Construction)](https://fernando-carvalho-eosin.vercel.app/)
+## Resumes
 
-## End-to-end tests
+`npm run resume:build` renders the HTML in `resume/` to the PDFs in `public/resume/`. It uses Playwright's Chromium.
 
-`npm run test:e2e` runs functional tests first, then the serial visual phase even
-when functional tests fail. Either phase failing makes the command fail. HTML
-reports are kept separately in `playwright-report/functional` and
-`playwright-report/visual`; test artifacts use corresponding `test-results/`
-subfolders. Visual viewport projects run one at a time with one worker and retain
-the existing baseline names and 100-pixel tolerance.
+## Credits
 
-`npm run test:e2e:headed` uses one worker and the desktop DPR 2 project, excluding
-visual comparisons. `E2E_PORT` selects the isolated production server port
-(default 3100). The narrow-header tests cover both overlay scrollbars and a
-reserved 15px classic scrollbar in every locale.
-
-The desktop orbit drag/zoom test has a 60-second budget. Before interaction it
-waits for the loading indicator to disappear and three consecutive matching
-canvas captures, with the same settling check after drag and zoom.
+The 3D star cluster on the home page is by Sebastian Sosnowski, under CC Attribution: [Star cluster (15k stars) on Sketchfab](https://sketchfab.com/3d-models/star-cluster-15k-stars-model-51148b78a37a4a72b22d8e06f4293e07).
