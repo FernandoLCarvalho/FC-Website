@@ -40,11 +40,18 @@ export function createChatHandler({
     const question = parseQuestion(body?.question);
     if (!question) return fail(400);
 
+    // Only helps with follow-ups, so an invalid one is dropped.
+    const previousQuestion =
+      parseQuestion(body?.previousQuestion) ?? undefined;
+
     const selector = getSelector();
     if (!selector) return fail(503);
 
     try {
-      const selection = await selector.select(question);
+      const selection = await selector.select({
+        question,
+        previousQuestion,
+      });
       const reply = decideReply(selection);
       return Response.json(reply, { headers: HEADERS });
     } catch {

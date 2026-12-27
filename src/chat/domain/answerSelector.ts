@@ -9,7 +9,13 @@ export type Selection = {
   twoSubjects: number;
 };
 
+export type Query = {
+  question: string;
+  /** The visitor's last question, only to understand a follow-up. */
+  previousQuestion?: string;
+};
+
 /** Port: reads a question and rates the approved topics. It never writes text. */
 export type AnswerSelector = {
-  select(question: string): Promise<Selection>;
+  select(query: Query): Promise<Selection>;
 };

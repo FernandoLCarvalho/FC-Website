@@ -64,7 +64,7 @@ test("only accepts JSON with a valid question", async () => {
 });
 
 test("caps the body, with or without Content-Length", async () => {
-  const large = JSON.stringify({ question: "Stack?", padding: "a".repeat(3_000) });
+  const large = JSON.stringify({ question: "Stack?", padding: "a".repeat(5_000) });
   const streamed = new ReadableStream({
     start(controller) {
       controller.enqueue(new TextEncoder().encode(large));
@@ -80,6 +80,23 @@ test("accepts 300 characters of multi-byte text", async () => {
   const body = JSON.stringify({ question: "€".repeat(300) });
 
   expect((await handler()(request(body))).status).toBe(200);
+});
+
+test("passes on a valid previous question and ignores an invalid one", async () => {
+  const seen: (string | undefined)[] = [];
+  const handle = handler({
+    select: async (query) => {
+      seen.push(query.previousQuestion);
+      return offlineSelector.select(query);
+    },
+  });
+
+  for (const previousQuestion of ["  Stack? ", "€".repeat(300), undefined, "  ", 3, "a".repeat(301)]) {
+    const body = JSON.stringify({ question: "€".repeat(300), previousQuestion });
+    expect((await handle(request(body))).status).toBe(200);
+  }
+
+  expect(seen).toEqual(["Stack?", "€".repeat(300), undefined, undefined, undefined, undefined]);
 });
 
 test("limits each visitor to 10 requests per 10 minutes", async () => {

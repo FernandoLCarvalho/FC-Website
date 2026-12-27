@@ -68,6 +68,10 @@ export const en: ChatContent = {
       "That is best discussed with him directly. The buttons below open WhatsApp or email.",
     personal: "I only talk about his work, projects and studies.",
     instructions: "I only talk about Fernando's work, projects and studies.",
+    other_work:
+      "His work is software. Outside of it, he studied music production and builds audio tools in his free time.",
+    misunderstood:
+      "Sorry, I may have misread that. Try asking in another way, or write to him directly with the buttons below.",
     unknown:
       "I don't have that information. You can ask him directly on WhatsApp or by email.",
     unavailable:

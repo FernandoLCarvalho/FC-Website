@@ -57,5 +57,5 @@ function select(question: string): Selection {
 
 /** Deterministic keyword matching, for tests and local work. */
 export const offlineSelector: AnswerSelector = {
-  select: async (question) => select(question),
+  select: async ({ question }) => select(question),
 };

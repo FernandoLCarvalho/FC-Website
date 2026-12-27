@@ -13,14 +13,14 @@ export function createJevSelector({
   fetch?: typeof fetch;
 }): AnswerSelector {
   return {
-    async select(question) {
+    async select(query) {
       const init: RequestInit = {
         method: "POST",
         headers: {
           authorization: `Bearer ${apiKey}`,
           "content-type": "application/json",
         },
-        body: JSON.stringify(buildJevRequest(question)),
+        body: JSON.stringify(buildJevRequest(query)),
         cache: "no-store",
         // One deadline for both attempts.
         signal: AbortSignal.timeout(TIMEOUT_MS),

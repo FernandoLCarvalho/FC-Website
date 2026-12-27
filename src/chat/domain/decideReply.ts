@@ -14,6 +14,12 @@ export const SENSITIVE_TOPIC_IDS: ReadonlySet<TopicId> = new Set<TopicId>([
   "instructions",
 ]);
 
+/** They ask for no information: no fit needed, and no second answer. */
+export const STANDALONE_TOPIC_IDS: ReadonlySet<TopicId> = new Set<TopicId>([
+  "greeting",
+  "misunderstood",
+]);
+
 export type Reply = { topics: ReplyTopicId[] };
 
 function decideTopics({
@@ -33,15 +39,14 @@ function decideTopics({
   if (sensitive) return [sensitive[0]];
 
   const [first, ...others] = ranked.map(([id]) => id);
-  // Small talk asks nothing, so it needs no fit.
-  if (first === "greeting") return ["greeting"];
+  if (STANDALONE_TOPIC_IDS.has(first)) return [first];
   if (!first || fits < FIT_THRESHOLD) return ["unknown"];
   if (twoSubjects < TWO_SUBJECTS_THRESHOLD) return [first];
 
   // Doubt between topics is not enough: the gate above has to be open too.
   const second = others.find(
     (id) =>
-      id !== "greeting" &&
+      !STANDALONE_TOPIC_IDS.has(id) &&
       !SENSITIVE_TOPIC_IDS.has(id) &&
       topics[id]! >= SECOND_TOPIC_THRESHOLD,
   );

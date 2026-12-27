@@ -1,3 +1,4 @@
+import type { Query } from "../../domain/answerSelector";
 import { TOPIC_CRITERIA } from "../../topicCriteria";
 
 export const JEV_MODEL = "jev-1.16.0";
@@ -10,14 +11,21 @@ const TOPIC_LIST = Object.entries(TOPIC_CRITERIA)
   .map(([id, covers]) => `${id}: ${covers}`)
   .join("; ");
 
-export function buildJevRequest(question: string) {
+const FOLLOW_UP =
+  " If it only makes sense as a follow-up, read it together with `previous_question`; otherwise ignore `previous_question`.";
+
+export function buildJevRequest({ question, previousQuestion }: Query) {
   return {
     model: JEV_MODEL,
-    state: { context: CONTEXT, question },
+    state: {
+      context: CONTEXT,
+      ...(previousQuestion && { previous_question: previousQuestion }),
+      question,
+    },
     questions: {
       topic: {
         type: "choice",
-        instructions: "Which topic does `question` ask about?",
+        instructions: `Which topic does \`question\` ask about?${previousQuestion ? FOLLOW_UP : ""}`,
         criteria: TOPIC_CRITERIA,
       },
       fits: {

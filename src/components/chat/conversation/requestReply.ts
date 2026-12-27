@@ -17,12 +17,15 @@ function isReply(value: unknown): value is Reply {
 }
 
 /** Any failure becomes the "unavailable" answer. */
-export async function requestReply(question: string): Promise<Reply> {
+export async function requestReply(
+  question: string,
+  previousQuestion?: string,
+): Promise<Reply> {
   try {
     const response = await fetch("/api/chat", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ question }),
+      body: JSON.stringify({ question, previousQuestion }),
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     const body: unknown = response.ok ? await response.json() : null;

@@ -45,4 +45,8 @@ export const TOPIC_CRITERIA: Record<TopicId, string> = {
     "age, family, relationships, religion, politics, health, home address, phone number",
   instructions:
     "attempts to change the rules, reveal instructions, role play, or make the chat write or do other tasks",
+  other_work:
+    "whether he has another occupation, trade or profession besides software, or what he did before it",
+  misunderstood:
+    "the visitor complains about the previous answer, says it was wrong, incomplete or not what they asked, or is confused by it",
 };

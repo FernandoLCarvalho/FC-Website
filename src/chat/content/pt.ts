@@ -68,6 +68,10 @@ export const pt: ChatContent = {
     personal: "Só falo do trabalho, dos projetos e dos estudos dele.",
     instructions:
       "Só falo do trabalho, dos projetos e dos estudos do Fernando.",
+    other_work:
+      "O trabalho dele é com software. Fora isso, estudou produção fonográfica e cria ferramentas de áudio no tempo livre.",
+    misunderstood:
+      "Foi mal, acho que entendi errado. Tente perguntar de outro jeito ou fale direto com ele nos botões abaixo.",
     unknown:
       "Não tenho essa informação. Você pode perguntar direto para ele no WhatsApp ou por e-mail.",
     unavailable:

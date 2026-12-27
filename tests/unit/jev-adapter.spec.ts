@@ -28,7 +28,7 @@ function fakeFetch(...responses: (Response | Error)[]) {
 
 const ok = (answers: unknown) => Response.json({ answers });
 const ask = (send: typeof fetch) =>
-  createJevSelector({ apiKey: "test-key", fetch: send }).select("Stack?");
+  createJevSelector({ apiKey: "test-key", fetch: send }).select({ question: "Stack?" });
 
 test("sends one pinned request with the three questions", async () => {
   const { calls, send } = fakeFetch(ok(ANSWERS));
@@ -59,6 +59,25 @@ test("sends one pinned request with the three questions", async () => {
   expect(body.questions.fits.instructions).toContain(
     "Could one of these topics directly answer `question`? Topics: greeting: hello, thanks, goodbye, a reaction or small talk with no question, including slang and nicknames for the reader, for example 'fala mano', 'e aí', 'salve', 'valeu', 'what's up', 'cool', 'qué onda'; about_bot: ",
   );
+});
+
+test("adds the previous question only when there is one", async () => {
+  const { calls, send } = fakeFetch(ok(ANSWERS));
+  const selector = createJevSelector({ apiKey: "test-key", fetch: send });
+
+  await selector.select({ question: "And the back end?" });
+  await selector.select({ question: "And the back end?", previousQuestion: "Stack?" });
+
+  const [alone, followUp] = calls.map(({ init }) => JSON.parse(String(init.body)));
+  expect(Object.keys(alone.state)).toEqual(["context", "question"]);
+  expect(alone.questions.topic.instructions).toBe("Which topic does `question` ask about?");
+  expect(Object.keys(followUp.state)).toEqual(["context", "previous_question", "question"]);
+  expect(followUp.state.previous_question).toBe("Stack?");
+  expect(followUp.questions.topic.instructions).toBe(
+    "Which topic does `question` ask about? If it only makes sense as a follow-up, read it together with `previous_question`; otherwise ignore `previous_question`.",
+  );
+  expect(followUp.questions.fits).toEqual(alone.questions.fits);
+  expect(followUp.questions.two).toEqual(alone.questions.two);
 });
 
 const MALFORMED: Record<string, Response> = {

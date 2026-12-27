@@ -1,4 +1,6 @@
+import { chatContent } from "@/chat/content";
 import type { SuggestedTopicId } from "@/chat/topics";
+import type { Locale } from "@/utils/i18n/locale";
 import { requestReply, type Reply } from "./requestReply";
 
 export type Exchange = {
@@ -49,9 +51,14 @@ export function answerSuggestion(topic: SuggestedTopicId) {
   append({ suggestion: topic, reply: { topics: [topic] } });
 }
 
-export async function askQuestion(question: string) {
+/** The locale gives a tapped suggestion the text the visitor read. */
+export async function askQuestion(question: string, locale: Locale) {
+  const last = exchanges.at(-1);
+  const previousQuestion = last?.suggestion
+    ? chatContent[locale].suggestions[last.suggestion]
+    : last?.question;
   const id = append({ question, reply: null });
-  const reply = await requestReply(question);
+  const reply = await requestReply(question, previousQuestion);
 
   publish(
     exchanges.map((exchange) =>

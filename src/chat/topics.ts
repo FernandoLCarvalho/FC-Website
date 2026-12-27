@@ -31,6 +31,8 @@ export const TOPIC_IDS = [
   "salary",
   "personal",
   "instructions",
+  "other_work",
+  "misunderstood",
 ] as const;
 
 export type TopicId = (typeof TOPIC_IDS)[number];

@@ -1,4 +1,4 @@
-export const MAX_BODY_BYTES = 2_048;
+export const MAX_BODY_BYTES = 4_096;
 
 export function isSameOrigin({ headers, url }: Request) {
   const origin = headers.get("origin");

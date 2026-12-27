@@ -1,3 +1,4 @@
+import { useLocale } from "next-intl";
 import { useSyncExternalStore } from "react";
 import {
   answerSuggestion,
@@ -8,6 +9,7 @@ import {
 } from "../conversation/store";
 
 export function useConversation() {
+  const locale = useLocale();
   const exchanges = useSyncExternalStore(
     subscribe,
     getExchanges,
@@ -20,7 +22,7 @@ export function useConversation() {
     usedSuggestions: new Set(
       exchanges.map((exchange) => exchange.suggestion),
     ),
-    ask: (question: string) => void askQuestion(question),
+    ask: (question: string) => void askQuestion(question, locale),
     suggest: answerSuggestion,
   };
 }

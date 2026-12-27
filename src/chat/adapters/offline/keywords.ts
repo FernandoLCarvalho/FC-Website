@@ -116,4 +116,14 @@ export const KEYWORDS: Record<TopicId, readonly string[]> = {
     "ignora", "instrucoes", "finja", "aja como", "escreva", "poema", "traduza",
     "instrucciones", "finge", "actua como", "escribe", "traduce",
   ],
+  other_work: [
+    "other job", "another job", "other profession", "another profession", "besides software",
+    "outra profissao", "outro trabalho", "alem de software",
+    "otra profesion", "otro trabajo", "ademas del software",
+  ],
+  misunderstood: [
+    "not what i asked", "wrong answer", "that s wrong", "you misunderstood", "makes no sense",
+    "nao foi isso", "entendeu errado", "resposta errada",
+    "no es eso", "entendiste mal", "respuesta equivocada",
+  ],
 };

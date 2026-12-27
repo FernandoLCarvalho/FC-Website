@@ -59,6 +59,15 @@ test("a greeting needs no fit, but a sensitive topic still wins", () => {
   expect(topicsOf(selection({ stack: 0.6, greeting: 0.4 }, unfit))).toEqual(["unknown"]);
 });
 
+test("a complaint needs no fit and is answered alone", () => {
+  const unfit = { fits: 0.1 };
+
+  expect(topicsOf(selection({ misunderstood: 0.9 }, unfit))).toEqual(["misunderstood"]);
+  expect(topicsOf(selection({ misunderstood: 0.6, stack: 0.4 }))).toEqual(["misunderstood"]);
+  expect(topicsOf(selection({ stack: 0.6, misunderstood: 0.4 }))).toEqual(["stack"]);
+  expect(topicsOf(selection({ misunderstood: 0.7, salary: 0.2 }, unfit))).toEqual(["salary"]);
+});
+
 test("a greeting never accompanies another topic", () => {
   expect(topicsOf(selection({ stack: 0.6, greeting: 0.4 }))).toEqual(["stack"]);
   expect(topicsOf(selection({ greeting: 0.6, stack: 0.4 }))).toEqual(["greeting"]);
