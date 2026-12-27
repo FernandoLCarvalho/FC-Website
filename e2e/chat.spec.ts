@@ -214,6 +214,25 @@ test("keeps waiting for the answer while the panel is closed", async ({
   await expect(log.getByText(COPY.en.CHAT_TYPING)).toHaveCount(0);
 });
 
+test("does not show the same answer twice in a row", async ({ page }) => {
+  await page.goto("/en");
+  const { log, chips, answer, open, ask } = chat(page);
+  await open();
+
+  await ask(QUESTIONS.en.free);
+  await expect(answer(en.answers.back_end)).toBeVisible();
+  await ask(QUESTIONS.en.free);
+  await expect(answer(en.repeated)).toBeVisible();
+  await expect(answer(en.answers.back_end)).toHaveCount(1);
+
+  await chips.filter({ hasText: en.suggestions.stack }).click();
+  await expect(answer(en.answers.stack)).toBeVisible();
+  await expect(log.getByText(en.repeated)).toHaveCount(1);
+
+  await new NavBar(page).selectLocale("pt");
+  await expect(chat(page, "pt").answer(pt.repeated)).toBeVisible();
+});
+
 test("shows both answers when the question covers two topics", async ({
   page,
 }) => {

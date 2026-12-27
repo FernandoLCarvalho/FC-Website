@@ -77,4 +77,6 @@ export const pt: ChatContent = {
     unavailable:
       "Não consigo ler perguntas agora, mas as sugestões continuam funcionando, e você pode escrever direto para ele.",
   },
+  repeated:
+    "O que eu sei sobre isso já está na resposta anterior. Para mais detalhes, fale direto com ele nos botões abaixo.",
 };

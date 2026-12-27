@@ -1,6 +1,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { chatContent } from "@/chat/content";
+import { isRepeatedReply } from "../conversation/isRepeatedReply";
 import type { Exchange } from "../conversation/store";
 import styles from "./styles.module.css";
 
@@ -38,25 +39,30 @@ function TypingIndicator() {
 }
 
 function ExchangeMessages({
-  exchange: { question, suggestion, reply },
+  exchange,
+  previous,
 }: {
   exchange: Exchange;
+  previous?: Exchange;
 }) {
-  const { suggestions, answers } = chatContent[useLocale()];
+  const { suggestions, answers, repeated } = chatContent[useLocale()];
+  const { question, suggestion, reply } = exchange;
 
   return (
     <div data-exchange className={styles.exchange}>
       <Message author="visitor">
         {suggestion ? suggestions[suggestion] : question}
       </Message>
-      {reply ? (
+      {!reply ? (
+        <TypingIndicator />
+      ) : isRepeatedReply(exchange, previous) ? (
+        <Message author="guide">{repeated}</Message>
+      ) : (
         reply.topics.map((topic) => (
           <Message key={topic} author="guide">
             {answers[topic]}
           </Message>
         ))
-      ) : (
-        <TypingIndicator />
       )}
     </div>
   );
@@ -72,8 +78,12 @@ export default function MessageList({
   return (
     <div role="log" aria-label={t("CHAT_TITLE")} className={styles.log}>
       <Message author="guide">{t("CHAT_GREETING")}</Message>
-      {exchanges.map((exchange) => (
-        <ExchangeMessages key={exchange.id} exchange={exchange} />
+      {exchanges.map((exchange, index) => (
+        <ExchangeMessages
+          key={exchange.id}
+          exchange={exchange}
+          previous={exchanges[index - 1]}
+        />
       ))}
     </div>
   );
