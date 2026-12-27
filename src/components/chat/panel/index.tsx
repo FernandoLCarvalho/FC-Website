@@ -1,7 +1,13 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useEffect, useId, useRef, type KeyboardEvent } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  type KeyboardEvent,
+} from "react";
 import IconButton from "@components/ui/iconButton";
 import type { SuggestedTopicId } from "@/chat/topics";
 import Composer from "../composer";
@@ -9,29 +15,39 @@ import ContactFooter from "../contactFooter";
 import MessageList from "../messageList";
 import Suggestions from "../suggestions";
 import { useConversation } from "../hook/useConversation";
+import { usePhoneSheet } from "../hook/usePhoneSheet";
 import { useScrollToLatest } from "../hook/useScrollToLatest";
 import styles from "./styles.module.css";
+
+// Focusing the input on a touch device would open the on-screen keyboard.
+const isTouchDevice = () => window.matchMedia("(pointer: coarse)").matches;
 
 export default function ChatPanel({
   id,
   onClose,
-  focusInput = true,
+  takeFocus = true,
 }: {
   id?: string;
   onClose: () => void;
   /** False when the panel comes back by itself, after a language switch. */
-  focusInput?: boolean;
+  takeFocus?: boolean;
 }) {
   const t = useTranslations();
   const titleId = useId();
+  const panelRef = usePhoneSheet();
   const inputRef = useRef<HTMLInputElement>(null);
   const { exchanges, isPending, usedSuggestions, ask, suggest } =
     useConversation();
   const scrollerRef = useScrollToLatest(exchanges);
 
+  const focusPanel = useCallback(() => {
+    if (isTouchDevice()) panelRef.current?.focus({ preventScroll: true });
+    else inputRef.current?.focus();
+  }, [panelRef]);
+
   useEffect(() => {
-    if (focusInput) inputRef.current?.focus();
-  }, [focusInput]);
+    if (takeFocus) focusPanel();
+  }, [takeFocus, focusPanel]);
 
   const handleKeyDown = (event: KeyboardEvent) => {
     if (event.key !== "Escape") return;
@@ -42,13 +58,15 @@ export default function ChatPanel({
   const handleSuggestion = (topic: SuggestedTopicId) => {
     suggest(topic);
     // The tapped chip disappears; keep focus inside the panel.
-    inputRef.current?.focus();
+    focusPanel();
   };
 
   return (
     <div
+      ref={panelRef}
       id={id}
       role="dialog"
+      tabIndex={-1}
       aria-labelledby={titleId}
       className={styles.panel}
       onKeyDown={handleKeyDown}

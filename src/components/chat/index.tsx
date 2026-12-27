@@ -60,7 +60,7 @@ export default function ChatWidget() {
             <ChatPanel
               id={panelId}
               onClose={close}
-              focusInput={openedHere}
+              takeFocus={openedHere}
             />
           </Suspense>
         </PanelBoundary>

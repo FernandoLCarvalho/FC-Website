@@ -27,6 +27,9 @@ const QUESTIONS = {
 
 type LocaleCode = (typeof LOCALES)[number];
 
+const isTouchDevice = (page: Page) =>
+  page.evaluate(() => matchMedia("(pointer: coarse)").matches);
+
 function chat(page: Page, locale: LocaleCode = "en") {
   const copy = COPY[locale];
   const dialog = page.getByRole("dialog", { name: copy.CHAT_TITLE });
@@ -34,10 +37,15 @@ function chat(page: Page, locale: LocaleCode = "en") {
   const input = dialog.getByRole("textbox", { name: copy.CHAT_INPUT });
   const log = dialog.getByRole("log");
 
+  // On touch devices the input would open the on-screen keyboard.
+  const expectEntryFocused = async () =>
+    expect((await isTouchDevice(page)) ? dialog : input).toBeFocused();
+
   return {
     dialog,
     launcher,
     input,
+    expectEntryFocused,
     log,
     send: dialog.getByRole("button", { name: copy.CHAT_SEND, exact: true }),
     close: dialog.getByRole("button", { name: copy.CHAT_CLOSE }),
@@ -45,7 +53,7 @@ function chat(page: Page, locale: LocaleCode = "en") {
     answer: (text: string) => log.getByText(text, { exact: true }),
     async open() {
       await launcher.click();
-      await expect(input).toBeFocused();
+      await expectEntryFocused();
     },
     async ask(question: string) {
       await input.fill(question);
@@ -104,14 +112,14 @@ for (const locale of LOCALES) {
 
     test("answers a suggestion without any request", async ({ page }) => {
       const requests = countChatRequests(page);
-      const { input, chips, answer, open } = chat(page, locale);
+      const { chips, answer, open, expectEntryFocused } = chat(page, locale);
       await open();
 
       await chips.filter({ hasText: content.suggestions.stack }).click();
 
       await expect(answer(content.answers.stack)).toBeVisible();
       await expect(chips).toHaveCount(4);
-      await expect(input).toBeFocused();
+      await expectEntryFocused();
       expect(requests).toEqual([]);
     });
 
@@ -266,11 +274,13 @@ async function tabTo(page: Page, target: Locator, key = "Tab") {
 
 test("works with the keyboard only", async ({ page }) => {
   await page.goto("/en/about");
-  const { dialog, launcher, input, chips, answer } = chat(page);
+  const { dialog, launcher, input, chips, answer, expectEntryFocused } =
+    chat(page);
 
   await tabTo(page, launcher);
   await page.keyboard.press("Enter");
-  await expect(input).toBeFocused();
+  await expectEntryFocused();
+  if (await isTouchDevice(page)) await tabTo(page, input);
 
   await page.keyboard.type(QUESTIONS.en.free);
   await page.keyboard.press("Enter");
@@ -279,7 +289,7 @@ test("works with the keyboard only", async ({ page }) => {
   await tabTo(page, chips.filter({ hasText: en.suggestions.location }), "Shift+Tab");
   await page.keyboard.press("Space");
   await expect(answer(en.answers.location)).toBeVisible();
-  await expect(input).toBeFocused();
+  await expectEntryFocused();
 
   await tabTo(page, dialog.getByRole("link", { name: "Email" }));
   await page.keyboard.press("Escape");
@@ -488,6 +498,170 @@ test("the menu drawer covers the chat and suspends it", async ({
 
   await page.keyboard.press("Escape");
   await expect(root).not.toHaveAttribute("inert", "");
+});
+
+type Size = { width: number; height: number };
+
+function edges(target: Locator) {
+  return target.evaluate((element) => {
+    const { left, top, right, bottom } = element.getBoundingClientRect();
+    return { left, top, right, bottom };
+  });
+}
+
+/** Full width, from the visible bottom edge of the header to the screen bottom. */
+async function expectSheet(page: Page, { width, height }: Size) {
+  await expect(async () => {
+    const sheet = await edges(chat(page).dialog);
+    const header = await edges(page.getByRole("banner"));
+    const offsets = [
+      sheet.left,
+      sheet.right - width,
+      sheet.top - Math.max(0, header.bottom),
+      sheet.bottom - height,
+    ];
+    expect(Math.max(...offsets.map(Math.abs))).toBeLessThanOrEqual(1);
+  }).toPass({ timeout: 5_000 });
+}
+
+const scrollTop = (page: Page) => page.evaluate(() => window.scrollY);
+
+async function wheelDown(page: Page) {
+  await page.mouse.move(100, 300);
+  await page.mouse.wheel(0, 200);
+}
+
+const PHONE = { width: 393, height: 852 };
+
+for (const size of [{ width: 360, height: 640 }, PHONE, { width: 320, height: 568 }]) {
+  test(`fills the screen below the header at ${size.width}x${size.height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(size);
+    await page.goto("/en/about");
+    const nav = new NavBar(page);
+    const { dialog, launcher, input, close, open } = chat(page);
+
+    await open();
+    await expectSheet(page, size);
+    await nav.languageSelect.click({ trial: true });
+    await nav.hamburger.click({ trial: true });
+    await dialog.getByRole("link", { name: "Email" }).click({ trial: true });
+    const fontSize = await input.evaluate((el) => getComputedStyle(el).fontSize);
+    expect(parseFloat(fontSize)).toBeGreaterThanOrEqual(16);
+    await close.click();
+
+    await page.evaluate(() => window.scrollTo(0, 500));
+    await open();
+    await expectSheet(page, size);
+    expect((await edges(dialog)).top).toBe(0);
+
+    await wheelDown(page);
+    await page.waitForTimeout(200);
+    expect(await scrollTop(page)).toBe(500);
+
+    await close.click();
+    await expect(launcher).toBeFocused();
+    expect(await scrollTop(page)).toBe(500);
+    await wheelDown(page);
+    await expect.poll(() => scrollTop(page)).toBeGreaterThan(500);
+  });
+}
+
+for (const { size, width, gap } of [
+  { size: { width: 768, height: 1024 }, width: 380, gap: 16 },
+  { size: { width: 863, height: 360 }, width: 440, gap: 8 },
+  { size: { width: 1440, height: 900 }, width: 380, gap: 16 },
+]) {
+  test(`stays a floating panel at ${size.width}x${size.height}`, async ({
+    page,
+  }) => {
+    await page.setViewportSize(size);
+    await page.goto("/en/about");
+    const { dialog, open } = chat(page);
+    await open();
+
+    const panel = await edges(dialog);
+    expect(panel.right - panel.left).toBeCloseTo(width, 0);
+    expect(size.height - panel.bottom).toBeCloseTo(gap, 0);
+    await expect(page.locator("[data-page-content]")).not.toHaveAttribute("inert");
+    await wheelDown(page);
+    await expect.poll(() => scrollTop(page)).toBeGreaterThan(0);
+  });
+}
+
+test("the sheet ends at the on-screen keyboard", async ({ page }) => {
+  await page.setViewportSize({ width: 393, height: 660 });
+  await page.goto("/en/about");
+  const { dialog, input, log, open } = chat(page);
+  await open();
+
+  // iOS shrinks and moves only the visual viewport.
+  await page.evaluate(() => {
+    const viewport = window.visualViewport!;
+    Object.defineProperty(viewport, "height", { value: 324 });
+    Object.defineProperty(viewport, "offsetTop", { value: 120 });
+    viewport.dispatchEvent(new Event("resize"));
+  });
+
+  await expect.poll(async () => (await edges(dialog)).bottom).toBeCloseTo(444, 0);
+  expect((await edges(dialog)).top).toBeCloseTo(120, 0);
+  expect((await edges(input)).bottom).toBeLessThanOrEqual(444);
+  await expect(log).toBeInViewport();
+  await expect(dialog.getByText(COPY.en.CHAT_PRIVACY)).toBeHidden();
+  await expect(dialog.getByRole("link", { name: "Email" })).toBeHidden();
+});
+
+test("the sheet and the menu drawer suspend the page independently", async ({
+  page,
+}) => {
+  await page.setViewportSize(PHONE);
+  await page.goto("/en/about");
+  const nav = new NavBar(page);
+  const pageContent = page.locator("[data-page-content]");
+  const main = page.locator("main");
+  const { dialog, close, open } = chat(page);
+
+  await open();
+  await expect(pageContent).toHaveAttribute("inert", "");
+  await nav.hamburger.click();
+  await expect(main).toHaveAttribute("inert", "");
+  await nav.closeButton.click();
+  await expect(dialog).toBeVisible();
+  await expect(pageContent).toHaveAttribute("inert", "");
+  await wheelDown(page);
+  await page.waitForTimeout(200);
+  expect(await scrollTop(page)).toBe(0);
+
+  await close.click();
+  await expect(pageContent).not.toHaveAttribute("inert");
+  await expect(main).not.toHaveAttribute("inert");
+  await wheelDown(page);
+  await expect.poll(() => scrollTop(page)).toBeGreaterThan(0);
+});
+
+test("the open chat follows a resize across the phone breakpoint", async ({
+  page,
+}) => {
+  const landscape = { width: 852, height: 393 };
+  await page.setViewportSize(PHONE);
+  await page.goto("/en/about");
+  const pageContent = page.locator("[data-page-content]");
+  const { dialog, open } = chat(page);
+  await open();
+  // Both are open when the drawer closes itself on the wider screen.
+  await new NavBar(page).hamburger.click();
+
+  await page.setViewportSize(landscape);
+  await expect(pageContent).not.toHaveAttribute("inert");
+  await expect(page.locator("main")).not.toHaveAttribute("inert");
+  expect((await edges(dialog)).left).toBeGreaterThan(0);
+  await wheelDown(page);
+  await expect.poll(() => scrollTop(page)).toBeGreaterThan(0);
+
+  await page.setViewportSize(PHONE);
+  await expect(pageContent).toHaveAttribute("inert", "");
+  await expectSheet(page, PHONE);
 });
 
 test.describe("client bundle", () => {

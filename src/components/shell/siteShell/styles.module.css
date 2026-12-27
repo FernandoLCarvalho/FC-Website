@@ -2,6 +2,11 @@
   z-index: 2;
 }
 
+/* Only groups what the chat sheet suspends on phones; no box of its own. */
+.pageContent {
+  display: contents;
+}
+
 /* Below the header layer, so the open chat panel can sit over the footer. */
 .footerLayer {
   z-index: 1;

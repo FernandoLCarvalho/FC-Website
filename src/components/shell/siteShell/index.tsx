@@ -10,9 +10,11 @@ export default function SiteShell({ children }: { children: React.ReactNode }) {
       <div className={styles.headerLayer}>
         <NavBar />
       </div>
-      <main className={styles.main}>{children}</main>
-      <div className={styles.footerLayer}>
-        <Footer />
+      <div data-page-content className={styles.pageContent}>
+        <main className={styles.main}>{children}</main>
+        <div className={styles.footerLayer}>
+          <Footer />
+        </div>
       </div>
       <ChatWidget />
     </>

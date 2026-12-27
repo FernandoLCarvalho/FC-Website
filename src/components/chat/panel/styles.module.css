@@ -16,6 +16,7 @@
   font-family: var(--fc-font-body);
   text-align: start;
   scrollbar-color: #64748b transparent;
+  outline: none;
 }
 
 .header {
@@ -73,12 +74,29 @@
   }
 }
 
-@media (max-width: 640px) {
+/* Phones, where the site header shows the hamburger: a sheet right below it.
+   usePhoneSheet sets the variables; the fallbacks fit a page at its top. */
+@media not all and (min-width: 640px) {
   .panel {
-    right: var(--fc-space-2);
-    bottom: var(--fc-space-2);
-    width: calc(100vw - 16px);
-    height: min(560px, 75dvh, calc(100dvh - var(--nav-h) - 16px));
+    --top: var(--sheet-top, var(--nav-h));
+
+    inset: var(--top) 0 auto;
+    width: 100%;
+    height: var(--sheet-height, calc(100dvh - var(--top)));
+    padding-bottom: env(safe-area-inset-bottom);
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    container-type: size;
+  }
+}
+
+/* The keyboard shrinks the sheet but not the screen: leave room for messages. */
+@media (min-height: 421px) {
+  @container (max-height: 360px) {
+    .privacy {
+      display: none;
+    }
   }
 }
 
