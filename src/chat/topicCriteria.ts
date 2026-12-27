@@ -5,7 +5,8 @@ import type { TopicId } from "./topics";
  * The order is the one the model sees.
  */
 export const TOPIC_CRITERIA: Record<TopicId, string> = {
-  greeting: "hello, thanks, goodbye, small talk with no question",
+  greeting:
+    "hello, thanks, goodbye, a reaction or small talk with no question, including slang and nicknames for the reader, for example 'fala mano', 'e aí', 'salve', 'valeu', 'what's up', 'cool', 'qué onda'",
   about_bot:
     "what this chat is, whether it is a robot or AI, how it works, privacy of the chat",
   overview: "who Fernando is, what he does, summary, years of experience",
@@ -20,7 +21,7 @@ export const TOPIC_CRITERIA: Record<TopicId, string> = {
   this_site: "how this website was built, its source code",
   stack: "technologies and tools in general",
   other_tech:
-    "whether he knows one specific technology, language or tool that is NOT React, Next.js, TypeScript, JavaScript, .NET, C#, NestJS, Node, SQL Server, PostgreSQL, MariaDB, AWS, Docker, Cypress, Vitest, Playwright, Storybook, MUI, Tailwind or MCP; for example Rust, Go, Java, PHP, Kubernetes, Terraform, Azure, Angular or blockchain; or a kind of development such as games or mobile apps",
+    "whether he knows one real, named technology, language or tool that is NOT React, Next.js, TypeScript, JavaScript, .NET, C#, NestJS, Node, SQL Server, PostgreSQL, MariaDB, AWS, Docker, Cypress, Vitest, Playwright, Storybook, MUI, Tailwind or MCP; for example Rust, Go, Java, PHP, Kubernetes, Terraform, Azure, Angular or blockchain; or a kind of development such as games or mobile apps",
   front_end:
     "front-end skills, React, Next.js, CSS, accessibility, design systems",
   back_end: "back-end skills, APIs, .NET, C#, NestJS, Node, databases, SQL",

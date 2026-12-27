@@ -51,6 +51,14 @@ test("a sensitive topic wins at any rank from a probability of 0.2", () => {
   ]);
 });
 
+test("a greeting needs no fit, but a sensitive topic still wins", () => {
+  const unfit = { fits: 0.1 };
+
+  expect(topicsOf(selection({ greeting: 0.9 }, unfit))).toEqual(["greeting"]);
+  expect(topicsOf(selection({ greeting: 0.7, salary: 0.2 }, unfit))).toEqual(["salary"]);
+  expect(topicsOf(selection({ stack: 0.6, greeting: 0.4 }, unfit))).toEqual(["unknown"]);
+});
+
 test("a greeting never accompanies another topic", () => {
   expect(topicsOf(selection({ stack: 0.6, greeting: 0.4 }))).toEqual(["stack"]);
   expect(topicsOf(selection({ greeting: 0.6, stack: 0.4 }))).toEqual(["greeting"]);

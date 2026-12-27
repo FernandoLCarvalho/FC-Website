@@ -9,7 +9,7 @@ export const en: ChatContent = {
     location: "Where is he, and in what time zone?",
   },
   answers: {
-    greeting: "Hi! What would you like to know about Fernando's work?",
+    greeting: "Hey! Ask me anything about Fernando's work.",
     about_bot:
       "I'm an automatic guide. An AI service reads your question and picks an answer that Fernando approved. This site does not store the conversation.",
     overview:

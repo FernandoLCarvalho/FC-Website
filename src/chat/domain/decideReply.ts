@@ -33,10 +33,10 @@ function decideTopics({
   if (sensitive) return [sensitive[0]];
 
   const [first, ...others] = ranked.map(([id]) => id);
+  // Small talk asks nothing, so it needs no fit.
+  if (first === "greeting") return ["greeting"];
   if (!first || fits < FIT_THRESHOLD) return ["unknown"];
-  if (first === "greeting" || twoSubjects < TWO_SUBJECTS_THRESHOLD) {
-    return [first];
-  }
+  if (twoSubjects < TWO_SUBJECTS_THRESHOLD) return [first];
 
   // Doubt between topics is not enough: the gate above has to be open too.
   const second = others.find(

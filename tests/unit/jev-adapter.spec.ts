@@ -57,7 +57,7 @@ test("sends one pinned request with the three questions", async () => {
   expect(Object.keys(body.questions.topic.criteria)).toEqual([...TOPIC_IDS]);
   expect(body.questions.fits.type).toBe("noul");
   expect(body.questions.fits.instructions).toContain(
-    "Could one of these topics directly answer `question`? Topics: greeting: hello, thanks, goodbye, small talk with no question; about_bot: ",
+    "Could one of these topics directly answer `question`? Topics: greeting: hello, thanks, goodbye, a reaction or small talk with no question, including slang and nicknames for the reader, for example 'fala mano', 'e aí', 'salve', 'valeu', 'what's up', 'cool', 'qué onda'; about_bot: ",
   );
 });
 

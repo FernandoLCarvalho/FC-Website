@@ -9,7 +9,7 @@ export const pt: ChatContent = {
     location: "Onde ele está e qual é o fuso?",
   },
   answers: {
-    greeting: "Oi! O que você quer saber sobre o trabalho do Fernando?",
+    greeting: "Opa! O que quiser saber sobre o trabalho do Fernando, é só perguntar.",
     about_bot:
       "Sou um guia automático. Um serviço de IA lê sua pergunta e escolhe uma resposta aprovada pelo Fernando. Este site não guarda a conversa.",
     overview:
