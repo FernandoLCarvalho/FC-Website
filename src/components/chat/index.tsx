@@ -1,7 +1,20 @@
 "use client";
 
-import { lazy, Suspense, useId, useRef, useState } from "react";
+import {
+  lazy,
+  Suspense,
+  useId,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import { flushSync } from "react-dom";
+import {
+  getIsOpen,
+  getServerIsOpen,
+  setIsOpen,
+  subscribe,
+} from "./conversation/openState";
 import ChatLauncher from "./launcher";
 import PanelBoundary from "./panelBoundary";
 
@@ -10,10 +23,17 @@ import PanelBoundary from "./panelBoundary";
 const createPanel = () => lazy(() => import("./panel"));
 
 export default function ChatWidget() {
-  const [isOpen, setIsOpen] = useState(false);
+  const isOpen = useSyncExternalStore(subscribe, getIsOpen, getServerIsOpen);
+  // False again after a language switch remounts the widget.
+  const [openedHere, setOpenedHere] = useState(false);
   const [ChatPanel, setChatPanel] = useState(createPanel);
   const launcherRef = useRef<HTMLButtonElement>(null);
   const panelId = useId();
+
+  const open = () => {
+    setOpenedHere(true);
+    setIsOpen(true);
+  };
 
   const close = () => {
     // The launcher is hidden while the panel exists, so unmount before focusing.
@@ -32,12 +52,16 @@ export default function ChatWidget() {
         ref={launcherRef}
         expanded={isOpen}
         controls={panelId}
-        onClick={() => setIsOpen(true)}
+        onClick={open}
       />
       {isOpen && (
         <PanelBoundary onError={handlePanelError}>
           <Suspense>
-            <ChatPanel id={panelId} onClose={close} />
+            <ChatPanel
+              id={panelId}
+              onClose={close}
+              focusInput={openedHere}
+            />
           </Suspense>
         </PanelBoundary>
       )}

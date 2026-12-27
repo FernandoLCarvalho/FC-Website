@@ -300,15 +300,76 @@ test("keeps the conversation across pages and languages until a reload", async (
 
   await nav.selectLocale("pt");
   const portuguese = chat(page, "pt");
-  await expect(portuguese.launcher).toBeVisible();
-  if (await portuguese.dialog.isHidden()) await portuguese.open();
-  await expect(portuguese.answer(en.answers.overview)).toBeVisible();
+  await expect(portuguese.answer(pt.answers.overview)).toBeVisible();
   await expect(portuguese.chips).toHaveCount(4);
 
   await page.reload();
+  await expect(portuguese.launcher).toBeVisible();
+  await expect(portuguese.dialog).toHaveCount(0);
   await portuguese.open();
-  await expect(portuguese.answer(en.answers.overview)).toHaveCount(0);
+  await expect(portuguese.answer(pt.answers.overview)).toHaveCount(0);
   await expect(portuguese.chips).toHaveCount(5);
+});
+
+test("the open chat follows a language switch", async ({ page }) => {
+  const requests = countChatRequests(page);
+  await page.goto("/en");
+  const nav = new NavBar(page);
+  const english = chat(page);
+  await english.open();
+  await english.chips.filter({ hasText: en.suggestions.stack }).click();
+  await english.ask(QUESTIONS.en.sensitive);
+  await expect(english.answer(en.answers.salary)).toBeVisible();
+
+  await nav.selectLocale("pt");
+  const portuguese = chat(page, "pt");
+  for (const text of [
+    COPY.pt.CHAT_GREETING,
+    pt.suggestions.stack,
+    pt.answers.stack,
+    pt.answers.salary,
+  ]) {
+    await expect(portuguese.answer(text)).toBeVisible();
+  }
+  await expect(portuguese.answer(pt.answers.stack)).toHaveAttribute("lang", "pt");
+  await expect(portuguese.answer(QUESTIONS.en.sensitive)).toHaveAttribute(
+    "lang",
+    "en",
+  );
+  await expect(portuguese.chips).toHaveText(
+    Object.entries(pt.suggestions)
+      .filter(([topic]) => topic !== "stack")
+      .map(([, text]) => text),
+  );
+  await expect(portuguese.input).not.toBeFocused();
+  expect(requests).toHaveLength(1);
+
+  await nav.selectLocale("en");
+  await expect(english.answer(en.suggestions.stack)).toBeVisible();
+  await expect(english.answer(en.answers.stack)).toBeVisible();
+  await expect(english.answer(en.answers.salary)).toBeVisible();
+  expect(requests).toHaveLength(1);
+
+  await english.close.click();
+  await expect(english.launcher).toBeFocused();
+});
+
+test("a reply that arrives after a language switch uses the new language", async ({
+  page,
+}) => {
+  const release = await holdReplies(page);
+  await page.goto("/en");
+  const english = chat(page);
+  await english.open();
+  await english.ask(QUESTIONS.en.free);
+  await expect(english.log.getByText(COPY.en.CHAT_TYPING)).toBeAttached();
+
+  await new NavBar(page).selectLocale("es");
+  const spanish = chat(page, "es");
+  await expect(spanish.log.getByText(COPY.es.CHAT_TYPING)).toBeAttached();
+
+  release();
+  await expect(spanish.answer(es.answers.back_end)).toBeVisible();
 });
 
 async function overlaps(launcher: Locator, others: Locator) {

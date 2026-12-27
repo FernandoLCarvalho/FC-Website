@@ -1,6 +1,7 @@
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { chatContent } from "@/chat/content";
+import { displayLocale } from "../conversation/displayLocale";
 import type { Exchange } from "../conversation/store";
 import styles from "./styles.module.css";
 
@@ -39,12 +40,37 @@ function TypingIndicator() {
   );
 }
 
-function Answers({ reply }: { reply: NonNullable<Exchange["reply"]> }) {
-  return reply.topics.map((topic) => (
-    <Message key={topic} author="guide" lang={reply.locale}>
-      {chatContent[reply.locale].answers[topic]}
-    </Message>
-  ));
+function ExchangeMessages({
+  exchange: { question, locale: askedOn, suggestion, reply },
+}: {
+  exchange: Exchange;
+}) {
+  const pageLocale = useLocale();
+  const answerLocale = reply && displayLocale(askedOn, reply.locale, pageLocale);
+
+  return (
+    <div data-exchange className={styles.exchange}>
+      {/* Suggestions are our texts and get translated; typed questions do not. */}
+      {suggestion ? (
+        <Message author="visitor" lang={pageLocale}>
+          {chatContent[pageLocale].suggestions[suggestion]}
+        </Message>
+      ) : (
+        <Message author="visitor" lang={reply?.locale ?? askedOn}>
+          {question}
+        </Message>
+      )}
+      {answerLocale ? (
+        reply.topics.map((topic) => (
+          <Message key={topic} author="guide" lang={answerLocale}>
+            {chatContent[answerLocale].answers[topic]}
+          </Message>
+        ))
+      ) : (
+        <TypingIndicator />
+      )}
+    </div>
+  );
 }
 
 export default function MessageList({
@@ -57,13 +83,8 @@ export default function MessageList({
   return (
     <div role="log" aria-label={t("CHAT_TITLE")} className={styles.log}>
       <Message author="guide">{t("CHAT_GREETING")}</Message>
-      {exchanges.map(({ id, question, suggestion, reply }) => (
-        <div key={id} data-exchange className={styles.exchange}>
-          <Message author="visitor" lang={suggestion?.locale}>
-            {question}
-          </Message>
-          {reply ? <Answers reply={reply} /> : <TypingIndicator />}
-        </div>
+      {exchanges.map((exchange) => (
+        <ExchangeMessages key={exchange.id} exchange={exchange} />
       ))}
     </div>
   );

@@ -21,7 +21,7 @@ export function useConversation() {
     exchanges,
     isPending: exchanges.some((exchange) => !exchange.reply),
     usedSuggestions: new Set(
-      exchanges.map((exchange) => exchange.suggestion?.id),
+      exchanges.map((exchange) => exchange.suggestion),
     ),
     ask: (question: string) => void askQuestion(question, locale),
     suggest: (topic: SuggestedTopicId) => answerSuggestion(topic, locale),

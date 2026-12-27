@@ -6,8 +6,10 @@ import { requestReply, type Reply } from "./requestReply";
 export type Exchange = {
   id: number;
   question: string;
-  /** Set when the question was a tapped suggestion, in that language. */
-  suggestion?: { id: SuggestedTopicId; locale: Locale };
+  /** The page language it was asked on. */
+  locale: Locale;
+  /** Set when the question was a tapped suggestion. */
+  suggestion?: SuggestedTopicId;
   /** Null while waiting. */
   reply: Reply | null;
 };
@@ -49,13 +51,14 @@ export const resetConversation = () => publish(EMPTY);
 export function answerSuggestion(topic: SuggestedTopicId, locale: Locale) {
   append({
     question: chatContent[locale].suggestions[topic],
-    suggestion: { id: topic, locale },
+    locale,
+    suggestion: topic,
     reply: { topics: [topic], locale },
   });
 }
 
 export async function askQuestion(question: string, locale: Locale) {
-  const id = append({ question, reply: null });
+  const id = append({ question, locale, reply: null });
   const reply = await requestReply(question, locale);
 
   publish(

@@ -15,9 +15,12 @@ import styles from "./styles.module.css";
 export default function ChatPanel({
   id,
   onClose,
+  focusInput = true,
 }: {
   id?: string;
   onClose: () => void;
+  /** False when the panel comes back by itself, after a language switch. */
+  focusInput?: boolean;
 }) {
   const t = useTranslations();
   const titleId = useId();
@@ -26,7 +29,9 @@ export default function ChatPanel({
     useConversation();
   const scrollerRef = useScrollToLatest(exchanges);
 
-  useEffect(() => inputRef.current?.focus(), []);
+  useEffect(() => {
+    if (focusInput) inputRef.current?.focus();
+  }, [focusInput]);
 
   const handleKeyDown = (event: KeyboardEvent) => {
     if (event.key !== "Escape") return;
