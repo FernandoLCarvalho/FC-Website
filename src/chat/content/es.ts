@@ -45,7 +45,7 @@ export const es: ChatContent = {
     testing:
       "Escribe pruebas automatizadas con Cypress, Vitest y Playwright, documenta componentes en Storybook y revisa pull requests.",
     ai_work:
-      "Trabaja con agentes de IA todos los días, en Volpie y en sus proyectos personales. Define qué se va a construir, separa a quien escribe de quien revisa y solo acepta un cambio cuando las pruebas pasan.",
+      "Trabaja con agentes de IA todos los días, en Volpie y en sus proyectos personales. Antes de ejecutar, documenta: el objetivo, los límites, las decisiones de arquitectura y los criterios de aceptación. Solo entonces entran los agentes: uno escribe, otro revisa, y el cambio solo se acepta cuando cumple los criterios y las pruebas pasan.",
     ai_products:
       "En proyectos personales, ha usado modelos de lenguaje dentro de un producto (LexDesk), construyó un servidor MCP (Perceptual EQ) e hizo este chat.",
     education:

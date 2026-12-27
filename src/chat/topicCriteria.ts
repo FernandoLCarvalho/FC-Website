@@ -27,7 +27,7 @@ export const TOPIC_CRITERIA: Record<TopicId, string> = {
   cloud: "AWS, cloud, DevOps, Docker, infrastructure",
   architecture: "software architecture, hexagonal, system design, code quality",
   testing: "automated tests, quality, code review",
-  ai_work: "how he works with AI, coding agents, Claude Code, Codex",
+  ai_work: "how he works with AI, coding agents, Claude Code, Codex, his planning and written documentation before coding",
   ai_products: "AI inside products, LLM APIs, MCP, chatbots he built",
   education: "degrees, university, courses",
   studies: "what he is learning now",
