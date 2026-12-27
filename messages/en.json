@@ -59,7 +59,7 @@
   "HOW_I_WORK_PROOF_LEAD": "Ask for proof.",
   "HOW_I_WORK_PROOF_TEXT": "A change is done when types, lint, build and tests pass, and when I can explain why it works.",
   "HOW_I_WORK_TOOLS_LEAD": "Give agents the right tools.",
-  "HOW_I_WORK_TOOLS_TEXT": "They reach design files, browsers and my own project data through MCP, with read-only access where that is enough.",
+  "HOW_I_WORK_TOOLS_TEXT": "In my own projects, they reach design files, browsers and data through MCP, with read-only access where that is enough.",
   "STACK_TITLE": "Stack",
   "STACK_FRONT_END_TITLE": "Front end",
   "STACK_FRONT_END_DESCRIPTION": "Interfaces for real data: forms, tables, dashboards, loading and error states, accessibility.",

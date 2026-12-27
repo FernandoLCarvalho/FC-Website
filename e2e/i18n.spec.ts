@@ -1,4 +1,5 @@
 import { test, expect } from "./fixtures";
+import { COPY } from "./copy";
 import { HomePage } from "./pages/home-page";
 import { NavBar, type LocaleCode } from "./pages/nav-bar";
 
@@ -52,7 +53,8 @@ test.describe("i18n", () => {
       await nav.selectLocale(locale);
       await expect(page).toHaveURL(new RegExp(`/${locale}$`));
       await expect(page.locator("html")).toHaveAttribute("lang", locale);
-      await expect(page.getByText(HOME_ROLE[locale])).toBeVisible();
+      await expect(page).toHaveTitle(COPY[locale].META_HOME_TITLE);
+      await expect(page.getByRole("main").getByText(HOME_ROLE[locale])).toBeVisible();
     }
   });
 

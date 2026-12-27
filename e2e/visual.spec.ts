@@ -2,7 +2,7 @@ import { test, expect } from "./fixtures";
 import type { Page } from "@playwright/test";
 
 /**
- * Visual baselines of the CURRENT UI. They guard the upcoming 1:1 refactor and lib upgrade.
+ * Visual baselines of the current UI. They guard against unintended visual changes.
  * Stability measures: reducedMotion + animations "disabled" (see playwright.config.ts),
  * WebGL canvas removed from rendering, footer year masked.
  *

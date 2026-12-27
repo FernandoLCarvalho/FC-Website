@@ -17,7 +17,7 @@ const meta = {
   },
   argTypes: {
     width: { control: "inline-radio", options: ["content", "narrow"] },
-    spacing: { control: "inline-radio", options: ["none", "section", "map"] },
+    spacing: { control: "inline-radio", options: ["none", "section"] },
     align: { control: "inline-radio", options: ["start", "center"] },
   },
   parameters: { layout: "padded" },
@@ -45,8 +45,6 @@ export const Content: Story = {};
 export const Narrow: Story = { args: { width: "narrow" } };
 
 export const SectionSpacing: Story = { args: { spacing: "section" } };
-
-export const MapSpacing: Story = { args: { spacing: "map" } };
 
 export const Centered: Story = { args: { align: "center" } };
 

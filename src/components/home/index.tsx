@@ -63,6 +63,7 @@ export default function MainSection() {
             <ContactLink
               key={option.icon}
               href={option.href}
+              hrefLang={option.hrefLang}
               startIcon={<Icon name={option.icon} />}
             >
               {option.label}

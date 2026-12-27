@@ -1,6 +1,8 @@
 import { test, expect } from "./fixtures";
 
-const PAGES = ["/en", "/pt", "/es", "/en/about", "/pt/about", "/es/about"];
+const PAGES = ["en", "pt", "es"].flatMap((locale) =>
+  ["", "/about", "/projects"].map((path) => `/${locale}${path}`),
+);
 
 test.describe("console health", () => {
   // Real scene on purpose: this is the one place we check that the actual model loads cleanly.

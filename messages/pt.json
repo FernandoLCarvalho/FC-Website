@@ -59,7 +59,7 @@
   "HOW_I_WORK_PROOF_LEAD": "Pedir prova.",
   "HOW_I_WORK_PROOF_TEXT": "Uma mudança está pronta quando tipos, lint, build e testes passam, e quando eu sei explicar por que funciona.",
   "HOW_I_WORK_TOOLS_LEAD": "Dar as ferramentas certas.",
-  "HOW_I_WORK_TOOLS_TEXT": "Eles acessam arquivos de design, navegador e dados dos meus projetos por MCP, só com leitura quando isso basta.",
+  "HOW_I_WORK_TOOLS_TEXT": "Nos meus projetos, eles acessam arquivos de design, navegador e dados por MCP, só com leitura quando isso basta.",
   "STACK_TITLE": "Stack",
   "STACK_FRONT_END_TITLE": "Front-end",
   "STACK_FRONT_END_DESCRIPTION": "Interfaces para dados reais: formulários, tabelas, dashboards, estados de carregamento e erro, acessibilidade.",

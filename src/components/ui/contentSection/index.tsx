@@ -2,7 +2,7 @@ import type { ComponentPropsWithoutRef } from "react";
 import styles from "./styles.module.css";
 export type ContentSectionProps = ComponentPropsWithoutRef<"section"> & {
   width?: "content" | "narrow";
-  spacing?: "none" | "section" | "map";
+  spacing?: "none" | "section";
   align?: "start" | "center";
 };
 

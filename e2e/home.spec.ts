@@ -5,6 +5,7 @@ import { COPY } from "./copy";
 const CONTACT_COPY = [
   {
     locale: "en",
+    resumeLanguage: "en",
     resume: "/resume/fernando-carvalho-resume-en.pdf",
     labels: ["Resume", "LinkedIn", "GitHub", "Email", "WhatsApp"],
     message: "Hi Fernando, I found your website and would like to talk.",
@@ -12,6 +13,7 @@ const CONTACT_COPY = [
   },
   {
     locale: "pt",
+    resumeLanguage: "pt",
     resume: "/resume/fernando-carvalho-curriculo-pt.pdf",
     labels: ["Currículo", "LinkedIn", "GitHub", "Email", "WhatsApp"],
     message: "Olá Fernando, encontrei seu site e gostaria de conversar.",
@@ -19,6 +21,7 @@ const CONTACT_COPY = [
   },
   {
     locale: "es",
+    resumeLanguage: "en",
     resume: "/resume/fernando-carvalho-resume-en.pdf",
     labels: ["Currículum", "LinkedIn", "GitHub", "Email", "WhatsApp"],
     message: "Hola Fernando, encontré tu sitio web y me gustaría conversar.",
@@ -60,7 +63,7 @@ test.describe("home", () => {
     });
   });
 
-  for (const { locale, resume, labels, message, subject } of CONTACT_COPY) {
+  for (const { locale, resume, resumeLanguage, labels, message, subject } of CONTACT_COPY) {
     test(`contact actions are real links in order (${locale})`, async ({
       page,
     }) => {
@@ -68,6 +71,7 @@ test.describe("home", () => {
       await home.goto(locale);
 
       await expect(home.contactLinks).toHaveText(labels);
+      await expect(home.contactLinks.first()).toHaveAttribute("hreflang", resumeLanguage);
       const hrefs = [
         resume,
         "https://www.linkedin.com/in/fernandolcarvalho/",

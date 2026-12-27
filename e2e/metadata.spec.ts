@@ -28,8 +28,9 @@ test.describe("metadata", () => {
         const description = COPY[locale][`META_${key}_DESCRIPTION`];
         const meta = (selector: string) => page.locator(`meta[${selector}]`);
 
-        await page.goto(`/${locale}${path}`);
+        const response = await page.goto(`/${locale}${path}`);
 
+        expect((await response?.allHeaders())?.link ?? "").not.toContain("hreflang");
         await expect(page).toHaveTitle(title);
         await expect(meta('name="description"')).toHaveAttribute("content", description);
         await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", `${SITE_URL}/${locale}${path}`);

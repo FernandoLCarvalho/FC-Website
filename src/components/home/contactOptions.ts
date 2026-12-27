@@ -17,6 +17,7 @@ export type ContactOption = {
   href: string;
   icon: IconName;
   label: string;
+  hrefLang?: Locale;
 };
 
 export function buildContactOptions(
@@ -36,6 +37,8 @@ export function buildContactOptions(
     {
       icon: "file",
       href: resumePath(locale),
+      // Only the Portuguese and English resumes exist.
+      hrefLang: locale === "pt" ? "pt" : "en",
       label: t("RESUME_CTA"),
     },
     {

@@ -16,7 +16,7 @@ Next.js 16 (App Router), React 19, TypeScript, CSS Modules, next-intl, Three.js 
 src/
   app/[locale]/   pages and root layout
   components/     about, home, projects, shell, three (3D scene), ui
-  constants/      career, contact, navigation, projects and technologies data
+  constants/      career, contact, navigation, projects, site and technologies data
   i18n/           locale routing and message loading
   proxy.ts        locale middleware
 messages/         translations: en, es, pt
@@ -47,7 +47,7 @@ All are optional. Put them in `.env.local`. The `NEXT_PUBLIC_` prefix means **th
 
 | Name | Purpose | When missing |
 | --- | --- | --- |
-| `NEXT_PUBLIC_SITE_URL` | Base URL for page metadata | The live URL is used |
+| `NEXT_PUBLIC_SITE_URL` | Base URL for page metadata, `sitemap.xml` and `robots.txt` | The live URL is used |
 | `NEXT_PUBLIC_CONTACT_EMAIL` | Email link | A default in `src/constants/contact.ts` |
 | `NEXT_PUBLIC_GITHUB_URL` | GitHub link | A default in the same file |
 | `NEXT_PUBLIC_LINKEDIN_URL` | LinkedIn link | A default in the same file |
