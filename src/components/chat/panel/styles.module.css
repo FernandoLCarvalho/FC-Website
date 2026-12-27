@@ -1,0 +1,114 @@
+.panel {
+  position: fixed;
+  right: var(--fc-space-4);
+  bottom: var(--fc-space-4);
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: min(380px, calc(100vw - 32px));
+  height: min(560px, calc(100dvh - var(--nav-h) - 32px));
+  overflow: hidden;
+  border: 1px solid var(--fc-border-panel);
+  border-radius: var(--fc-radius-card);
+  color: var(--fc-color-text-soft);
+  background: rgb(5, 10, 18);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.55);
+  font-family: var(--fc-font-body);
+  text-align: start;
+  scrollbar-color: #64748b transparent;
+  outline: none;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--fc-space-3);
+  padding: var(--fc-space-2) var(--fc-space-3);
+  border-bottom: 1px solid var(--fc-border-panel);
+}
+
+.title {
+  margin: 0;
+  color: var(--fc-color-text-strong);
+  font-family: var(--fc-font-display);
+  font-size: 0.95rem;
+}
+
+/* Positioned, so the visually hidden texts inside scroll with it. */
+.scroller {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--fc-space-3);
+}
+
+.privacy {
+  margin: 0;
+  padding: 0 var(--fc-space-3) var(--fc-space-2);
+  color: #94a3b8;
+  font-size: 0.72rem;
+  line-height: 1.35;
+}
+
+@media (max-height: 560px) {
+  .panel {
+    bottom: var(--fc-space-2);
+    width: min(440px, calc(100vw - 32px));
+    height: calc(100dvh - var(--nav-h) - 16px);
+  }
+
+  .scroller {
+    padding-block: var(--fc-space-2);
+  }
+
+  .header {
+    padding-block: 4px;
+  }
+
+  .privacy {
+    padding-bottom: 4px;
+    font-size: 0.68rem;
+  }
+}
+
+/* Phones, where the site header shows the hamburger: a sheet right below it.
+   usePhoneSheet sets the variables; the fallbacks fit a page at its top. */
+@media not all and (min-width: 640px) {
+  .panel {
+    --top: var(--sheet-top, var(--nav-h));
+
+    inset: var(--top) 0 auto;
+    width: 100%;
+    height: var(--sheet-height, calc(100dvh - var(--top)));
+    padding-bottom: env(safe-area-inset-bottom);
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  /* Safari shows the page behind the status bar when the header is scrolled away. */
+  .panel[data-header-hidden] {
+    box-shadow: 0 -120px 0 rgb(5, 10, 18);
+  }
+}
+
+/* Leaves room for the messages above the on-screen keyboard. */
+.panel[data-keyboard] .privacy {
+  display: none;
+}
+
+/* Too low for a fixed header and footer: the whole panel scrolls. */
+@media (max-height: 340px) {
+  .panel {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .scroller {
+    flex: none;
+    overflow: visible;
+  }
+}

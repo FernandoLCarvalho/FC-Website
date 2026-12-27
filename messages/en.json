@@ -97,5 +97,14 @@
   "META_ABOUT_TITLE": "About Fernando Carvalho",
   "META_ABOUT_DESCRIPTION": "Experience, stack, education and how Fernando Carvalho works with AI coding agents.",
   "META_PROJECTS_TITLE": "Projects by Fernando Carvalho",
-  "META_PROJECTS_DESCRIPTION": "NutriBuilder, LexDesk, Perceptual EQ and this website: what each one does and how it was built."
+  "META_PROJECTS_DESCRIPTION": "NutriBuilder, LexDesk, Perceptual EQ and this website: what each one does and how it was built.",
+  "CHAT_LAUNCHER": "Open chat",
+  "CHAT_TITLE": "Site guide",
+  "CHAT_CLOSE": "Close chat",
+  "CHAT_GREETING": "Hi! I'm this site's automatic guide, not Fernando. Ask me about his work, projects or studies.",
+  "CHAT_INPUT": "Your question",
+  "CHAT_SEND": "Send",
+  "CHAT_TYPING": "Looking for the answer",
+  "CHAT_PRIVACY": "An AI service reads your questions to find the answers. This site does not store them. Please don't include personal data.",
+  "CHAT_TALK": "Talk to Fernando"
 }

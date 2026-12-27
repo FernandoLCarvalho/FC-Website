@@ -1,0 +1,89 @@
+.log,
+.exchange {
+  display: flex;
+  flex-direction: column;
+  gap: var(--fc-space-2);
+}
+
+.exchange {
+  padding-top: var(--fc-space-2);
+}
+
+.guide,
+.visitor {
+  max-width: 88%;
+  margin: 0;
+  padding: var(--fc-space-2) var(--fc-space-3);
+  border: 1px solid var(--fc-border-panel);
+  border-radius: var(--fc-radius-card);
+  font-size: 0.9rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.guide {
+  align-self: flex-start;
+  background: var(--fc-surface-card);
+}
+
+.visitor {
+  align-self: flex-end;
+  color: var(--fc-color-text-strong);
+  background: rgba(37, 99, 235, 0.32);
+}
+
+@media (max-height: 560px) {
+  .exchange {
+    gap: 4px;
+    padding-top: 0;
+  }
+
+  .guide,
+  .visitor {
+    padding: 4px var(--fc-space-2);
+    font-size: 0.85rem;
+    line-height: 1.4;
+  }
+}
+
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.dots {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.dots span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--fc-color-accent);
+  animation: blink 1s ease-in-out infinite;
+}
+
+.dots span:nth-child(2) {
+  animation-delay: 150ms;
+}
+
+.dots span:nth-child(3) {
+  animation-delay: 300ms;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dots span {
+    animation: none;
+  }
+}
