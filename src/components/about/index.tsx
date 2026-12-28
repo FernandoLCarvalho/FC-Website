@@ -30,7 +30,7 @@ export default async function AboutView() {
 
         <div className={styles.profileIntro}>
           <Image
-            src="/me.png"
+            src="/me.webp"
             alt="Fernando Carvalho"
             width={180}
             height={270}
