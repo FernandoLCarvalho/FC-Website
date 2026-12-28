@@ -1,4 +1,5 @@
 import { test as base, expect } from "@playwright/test";
+import { POSTHOG_HOST } from "./posthog";
 
 const STAR_MODEL_URL = "**/glb/*.glb";
 
@@ -26,6 +27,12 @@ export const test = base.extend<Fixtures & Options>({
   stubStarModel: [true, { option: true }],
 
   page: async ({ page, stubStarModel }, runFixture) => {
+    await page.route(`${POSTHOG_HOST}/**`, (route) =>
+      route.fulfill({ contentType: "application/json", body: "{}" }),
+    );
+    // A reused server (E2E_REUSE_SERVER) may be measuring for real.
+    await page.context().route("**://*.posthog.com/**", (route) => route.abort());
+
     if (stubStarModel) {
       await page.route(STAR_MODEL_URL, (route) =>
         route.fulfill({ contentType: "model/gltf+json", body: EMPTY_GLTF }),

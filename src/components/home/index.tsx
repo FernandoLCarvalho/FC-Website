@@ -64,6 +64,7 @@ export default function MainSection() {
               key={option.icon}
               href={option.href}
               hrefLang={option.hrefLang}
+              onClick={option.onClick}
               startIcon={<Icon name={option.icon} />}
             >
               {option.label}

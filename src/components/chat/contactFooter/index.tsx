@@ -22,11 +22,12 @@ export default function ContactFooter() {
         {t("CHAT_TALK")}
       </p>
       <div className={styles.links}>
-        {contacts.map(({ icon, href, label }) => (
+        {contacts.map(({ icon, href, label, onClick }) => (
           <ContactLink
             key={icon}
             href={href}
             className={styles.link}
+            onClick={onClick}
             startIcon={<Icon name={icon} />}
           >
             {label}

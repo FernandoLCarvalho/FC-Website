@@ -16,6 +16,11 @@ test.describe("i18n", () => {
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
   });
 
+  test("the redirect from / keeps the campaign parameters", async ({ page }) => {
+    await page.goto("/?utm_source=linkedin");
+    await expect(page).toHaveURL(/\/en\?utm_source=linkedin$/);
+  });
+
   for (const locale of ["en", "pt", "es"] as const) {
     test(`language select and native options retain normal font size in ${locale}`, async ({ page }) => {
       const nav = new NavBar(page);

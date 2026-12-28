@@ -1,4 +1,5 @@
 import { defineConfig, devices } from "@playwright/test";
+import { POSTHOG_HOST, POSTHOG_TOKEN } from "./e2e/posthog";
 
 // Dedicated port: 3001 is the dev server's port and is often taken by other local tools,
 // and reusing a dev server would make the visual baselines differ from the production build.
@@ -41,6 +42,10 @@ export default defineConfig({
     baseURL: BASE_URL,
     reducedMotion: "reduce",
     trace: "on-first-retry",
+    // Also below the request interception, which may miss what is sent on unload.
+    launchOptions: {
+      args: ["--host-resolver-rules=MAP *.posthog.com ~NOTFOUND"],
+    },
   },
   projects: HEADED ? [
     {
@@ -80,6 +85,9 @@ export default defineConfig({
       NEXT_PUBLIC_SITE_URL: "",
       CHAT_PROVIDER: "offline",
       TYPESAFE_API_KEY: "",
+      // Fake, over any local .env.local: test visits never reach PostHog.
+      NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN: POSTHOG_TOKEN,
+      NEXT_PUBLIC_POSTHOG_HOST: POSTHOG_HOST,
     },
   },
 });

@@ -9,6 +9,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { flushSync } from "react-dom";
+import { trackChatOpened } from "@/analytics/events";
 import {
   getIsOpen,
   getServerIsOpen,
@@ -33,6 +34,8 @@ export default function ChatWidget() {
   useCloseOnPageChange();
 
   const open = () => {
+    // The launcher can be clicked again while the panel is still downloading.
+    if (!isOpen) trackChatOpened();
     setOpenedHere(true);
     setIsOpen(true);
   };
