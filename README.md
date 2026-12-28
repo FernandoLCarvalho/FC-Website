@@ -4,7 +4,7 @@
 
 My portfolio, with a home page, an about page and a projects page in English, Portuguese and Spanish, and a small chat that answers questions about my work.
 
-Live at <https://fernando-carvalho-eosin.vercel.app>.
+Live at <https://fernandolcarvalho.com>.
 
 ## Stack
 
