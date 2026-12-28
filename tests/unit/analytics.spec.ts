@@ -228,8 +228,9 @@ const noCountry: [string, typeof fetch][] = [
     "the answer never comes",
     (_input, init) =>
       new Promise((_resolve, reject) => {
-        init!.signal!.addEventListener("abort", () =>
-          reject(init!.signal!.reason),
+        // With no signal it stays pending, and the test times out.
+        init?.signal?.addEventListener("abort", () =>
+          reject(init.signal!.reason),
         );
       }),
   ],
