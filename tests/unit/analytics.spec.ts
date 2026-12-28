@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
-import posthog from "posthog-js";
 import { trackChatOpened } from "../../src/analytics/events";
 import { initAnalytics } from "../../src/analytics/init";
+import { stopQueue } from "../../src/analytics/queue";
 import {
   answerSuggestion,
   askQuestion,
@@ -10,82 +10,117 @@ import {
 import { buildContactOptions } from "../../src/components/home/contactOptions";
 import { contact } from "../../src/constants/contact";
 
+const ENTRY = "https://site.test/en?utm_source=linkedin#top";
 const original = {
-  init: posthog.init,
-  capture: posthog.capture,
   fetch: globalThis.fetch,
   phone: contact.whatsAppPhoneNumber,
 };
-let events: unknown[][] = [];
 
-test.beforeEach(() => {
-  events = [];
-  posthog.capture = (...args: unknown[]) => {
-    events.push(args);
-    return undefined;
-  };
-  posthog.__loaded = true;
-});
+type Sent = [string, Record<string, string>, { timestamp: Date }];
 
 test.afterEach(() => {
-  posthog.init = original.init;
-  posthog.capture = original.capture;
-  posthog.__loaded = false;
+  stopQueue();
   globalThis.fetch = original.fetch;
   contact.whatsAppPhoneNumber = original.phone;
   delete process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
   delete process.env.NEXT_PUBLIC_POSTHOG_HOST;
+  Reflect.deleteProperty(globalThis, "window");
+  Reflect.deleteProperty(globalThis, "document");
   resetConversation();
 });
 
-function initCalls() {
-  const calls: unknown[][] = [];
-  posthog.init = ((...args: unknown[]) => {
-    calls.push(args);
-    return posthog;
-  }) as typeof posthog.init;
-  initAnalytics();
+/** Just enough of a browser, and a PostHog that only records. */
+function start({ readyState = "complete", fails = false } = {}) {
+  const sent: Sent[] = [];
+  const inits: unknown[][] = [];
+  const listeners: Record<string, () => void> = {};
+  const location = new URL(ENTRY);
+  const go = (_data: unknown, _title: string, url: string) => {
+    location.href = new URL(url, location.href).href;
+  };
+  let idle: (() => unknown) | undefined;
+  let downloads = 0;
 
-  return calls;
-}
-
-function replyWith(topics: string[], status = 200) {
-  globalThis.fetch = async () => Response.json({ topics }, { status });
-}
-
-test("does not start without both variables", () => {
-  expect(initCalls()).toEqual([]);
-
+  Object.assign(globalThis, {
+    document: { readyState },
+    window: {
+      location,
+      history: { pushState: go, replaceState: go },
+      addEventListener: (name: string, listener: () => void) => {
+        listeners[name] = listener;
+      },
+      requestIdleCallback: (task: () => unknown) => {
+        idle = task;
+      },
+    },
+  });
   process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN = "phc_test";
-  expect(initCalls()).toEqual([]);
+  process.env.NEXT_PUBLIC_POSTHOG_HOST = "https://posthog.invalid";
 
+  initAnalytics(async () => {
+    downloads += 1;
+    if (fails) throw new Error("blocked");
+
+    return {
+      init: (...args: unknown[]) => inits.push(args),
+      capture: (...args: Sent) => sent.push(args),
+    };
+  });
+
+  return {
+    sent,
+    inits,
+    listeners,
+    location,
+    downloads: () => downloads,
+    scheduled: () => idle !== undefined,
+    navigate: (path: string) =>
+      (
+        globalThis as unknown as { window: { history: { pushState: typeof go } } }
+      ).window.history.pushState(null, "", path),
+    /** The browser is idle: PostHog arrives. */
+    arrive: async () => {
+      await idle!();
+    },
+  };
+}
+
+const named = (sent: Sent[]) =>
+  sent.map(([event, properties]) => [
+    event,
+    properties.channel ?? properties.topic ?? properties.$pathname,
+  ]);
+
+test("does not start or download without both variables", () => {
+  let downloads = 0;
+  const download = async () => {
+    downloads += 1;
+    throw new Error("unexpected");
+  };
+
+  // With no browser stubbed, touching one would throw.
+  initAnalytics(download);
+  process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN = "phc_test";
+  initAnalytics(download);
   delete process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN;
   process.env.NEXT_PUBLIC_POSTHOG_HOST = "https://posthog.invalid";
-  expect(initCalls()).toEqual([]);
-});
-
-test("captures nothing when PostHog did not start", () => {
-  posthog.__loaded = false;
-
+  initAnalytics(download);
   trackChatOpened();
-  answerSuggestion("stack");
 
-  expect(events).toEqual([]);
+  expect(downloads).toBe(0);
 });
 
-test("starts anonymous, with nothing read from the page", () => {
-  process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN = "phc_test";
-  process.env.NEXT_PUBLIC_POSTHOG_HOST = "https://posthog.invalid";
+test("starts anonymous, with nothing read from the page", async () => {
+  const browser = start();
+  await browser.arrive();
 
-  const calls = initCalls();
-
-  expect(calls).toHaveLength(1);
-  expect(calls[0][0]).toBe("phc_test");
-  expect(calls[0][1]).toMatchObject({
+  expect(browser.inits).toHaveLength(1);
+  expect(browser.inits[0][0]).toBe("phc_test");
+  expect(browser.inits[0][1]).toMatchObject({
     api_host: "https://posthog.invalid",
     cookieless_mode: "always",
     person_profiles: "never",
-    capture_pageview: "history_change",
+    capture_pageview: false,
     capture_pageleave: true,
     autocapture: false,
     capture_heatmaps: false,
@@ -95,34 +130,90 @@ test("starts anonymous, with nothing read from the page", () => {
   });
 });
 
-test("names the channel of each contact and the language of the resume", () => {
+test("waits for the page to load before downloading", async () => {
+  const browser = start({ readyState: "loading" });
+  expect(browser.scheduled()).toBe(false);
+
+  browser.listeners.load();
+  expect(browser.downloads()).toBe(0);
+  await browser.arrive();
+
+  expect(browser.downloads()).toBe(1);
+  expect(named(browser.sent)).toEqual([["$pageview", "/en"]]);
+});
+
+test("keeps what happens before the download, once and in order", async () => {
+  const browser = start();
+  trackChatOpened();
+  answerSuggestion("stack");
+  browser.navigate("/en/about");
+  browser.navigate("/en/about?ref=same-path");
+  browser.location.pathname = "/en";
+  browser.listeners.popstate();
+  const before = Date.now();
+  expect(browser.sent).toEqual([]);
+
+  await browser.arrive();
+  trackChatOpened();
+
+  expect(named(browser.sent)).toEqual([
+    ["$pageview", "/en"],
+    ["chat_opened", "/en"],
+    ["chat_suggestion_clicked", "stack"],
+    ["$pageview", "/en/about"],
+    ["$pageview", "/en"],
+    ["chat_opened", "/en"],
+  ]);
+  const [, entry, { timestamp }] = browser.sent[0];
+  expect(entry).toEqual({
+    $current_url: "https://site.test/en?utm_source=linkedin",
+    $pathname: "/en",
+    utm_source: "linkedin",
+  });
+  expect(timestamp.getTime()).toBeLessThanOrEqual(before);
+  // The campaign stays after the address loses it.
+  expect(browser.sent[3][1].utm_source).toBe("linkedin");
+});
+
+test("drops everything when the download fails", async () => {
+  const browser = start({ fails: true });
+  trackChatOpened();
+
+  await browser.arrive();
+  trackChatOpened();
+
+  expect(browser.sent).toEqual([]);
+});
+
+test("names the channel of each contact and the language of the resume", async () => {
   contact.whatsAppPhoneNumber = "5562999999999";
+  const browser = start();
+  await browser.arrive();
 
   for (const option of buildContactOptions((key) => key, "pt")) {
     option.onClick();
   }
 
-  expect(events).toEqual([
-    ["resume_downloaded", { locale: "pt" }],
-    ["contact_clicked", { channel: "linkedin" }],
-    ["contact_clicked", { channel: "github" }],
-    ["contact_clicked", { channel: "email" }],
-    ["contact_clicked", { channel: "whatsapp" }],
-  ]);
-});
-
-test("reports a chat opening and a tapped suggestion", () => {
-  trackChatOpened();
-  answerSuggestion("location");
-
-  expect(events).toEqual([
-    ["chat_opened", undefined],
-    ["chat_suggestion_clicked", { topic: "location" }],
+  expect(
+    browser.sent
+      .slice(1)
+      .map(([event, { channel, locale }]) => [event, channel ?? locale]),
+  ).toEqual([
+    ["resume_downloaded", "pt"],
+    ["contact_clicked", "linkedin"],
+    ["contact_clicked", "github"],
+    ["contact_clicked", "email"],
+    ["contact_clicked", "whatsapp"],
   ]);
 });
 
 test("sends only the subject of a typed question, once", async () => {
   const typed = "Meu e-mail é visitante@example.com, ele usa AWS?";
+  const replyWith = (topics: string[], status = 200) => {
+    globalThis.fetch = async () => Response.json({ topics }, { status });
+  };
+  const browser = start();
+  await browser.arrive();
 
   replyWith(["cloud", "testing"]);
   await askQuestion(typed, "pt");
@@ -131,12 +222,12 @@ test("sends only the subject of a typed question, once", async () => {
   replyWith([], 500);
   await askQuestion("outra coisa privada", "pt");
 
-  expect(events).toEqual([
-    ["chat_question_asked", { topic: "cloud" }],
-    ["chat_question_asked", { topic: "unknown" }],
-    ["chat_question_asked", { topic: "unknown" }],
+  expect(named(browser.sent.slice(1))).toEqual([
+    ["chat_question_asked", "cloud"],
+    ["chat_question_asked", "unknown"],
+    ["chat_question_asked", "unknown"],
   ]);
-  const sent = JSON.stringify(events);
+  const sent = JSON.stringify(browser.sent);
   for (const text of [typed, "visitante@", "segredo", "privada"]) {
     expect(sent).not.toContain(text);
   }

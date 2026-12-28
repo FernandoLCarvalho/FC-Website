@@ -61,7 +61,7 @@ All are optional. Put them in `.env.local`. The `NEXT_PUBLIC_` prefix means **th
 
 ## Analytics
 
-PostHog counts page views, page leaves, clicks on the contacts and the resume, and chat use (opened, suggestion tapped, subject of a question). It runs cookieless and anonymous, so **Cookieless tracking** must be enabled in the PostHog project settings, or the events are discarded. Autocapture, session replay, heatmaps and error capture are off, and what a visitor types in the chat is never sent. The events are listed in `src/analytics/events.ts`.
+PostHog counts page views, page leaves, clicks on the contacts and the resume, and chat use (opened, suggestion tapped, subject of a question). Its library is downloaded only after the page is ready, and events wait for it. It runs cookieless and anonymous, so **Cookieless tracking** must be enabled in the PostHog project settings, or the events are discarded. Autocapture, session replay, heatmaps and error capture are off, and what a visitor types in the chat is never sent. The events are listed in `src/analytics/events.ts`.
 
 ## Chat
 

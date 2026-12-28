@@ -1,10 +1,38 @@
-import posthog from "posthog-js";
+import type { PostHogConfig } from "posthog-js/dist/module.slim";
+import { trackPageviews } from "./pageviews";
+import {
+  connectQueue,
+  startQueue,
+  stopQueue,
+  type AnalyticsClient,
+} from "./queue";
+
+type PostHogClient = AnalyticsClient & {
+  init(token: string, config: Partial<PostHogConfig>): unknown;
+};
+
+// The slim build leaves out autocapture, replay, surveys and other extensions.
+const downloadPostHog = async (): Promise<PostHogClient> =>
+  (await import("posthog-js/dist/module.slim")).default;
+
+function whenPageIsReady(task: () => void) {
+  const whenIdle = () => {
+    if (window.requestIdleCallback) {
+      window.requestIdleCallback(task, { timeout: 2000 });
+    } else {
+      window.setTimeout(task, 1); // Safari has no requestIdleCallback.
+    }
+  };
+
+  if (document.readyState === "complete") whenIdle();
+  else window.addEventListener("load", whenIdle, { once: true });
+}
 
 /**
  * Anonymous measurement: no cookie or storage, no identify and nothing read
- * from the page. Without the two variables nothing starts.
+ * from the page. Without the two variables nothing starts or downloads.
  */
-export function initAnalytics() {
+export function initAnalytics(download = downloadPostHog) {
   const token = process.env.NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN?.trim();
   const host = process.env.NEXT_PUBLIC_POSTHOG_HOST?.trim();
 
@@ -17,24 +45,35 @@ export function initAnalytics() {
     return;
   }
 
-  posthog.init(token, {
-    api_host: host,
-    defaults: "2026-08-30",
-    // Also needs "Cookieless tracking" enabled in the PostHog project.
-    cookieless_mode: "always",
-    person_profiles: "never",
-    capture_pageview: "history_change",
-    capture_pageleave: true,
-    autocapture: false,
-    rageclick: false,
-    capture_dead_clicks: false,
-    capture_heatmaps: false,
-    capture_exceptions: false,
-    capture_performance: false,
-    disable_session_recording: true,
-    disable_surveys: true,
-    // No remote settings or scripts: the project cannot turn anything on.
-    advanced_disable_flags: true,
-    disable_external_dependency_loading: true,
+  startQueue();
+  trackPageviews();
+  whenPageIsReady(async () => {
+    try {
+      const posthog = await download();
+      posthog.init(token, {
+        api_host: host,
+        defaults: "2026-08-30",
+        // Also needs "Cookieless tracking" enabled in the PostHog project.
+        cookieless_mode: "always",
+        person_profiles: "never",
+        capture_pageview: false, // See trackPageviews.
+        capture_pageleave: true,
+        autocapture: false,
+        rageclick: false,
+        capture_dead_clicks: false,
+        capture_heatmaps: false,
+        capture_exceptions: false,
+        capture_performance: false,
+        disable_session_recording: true,
+        disable_surveys: true,
+        // No remote settings or scripts: the project cannot turn anything on.
+        advanced_disable_flags: true,
+        disable_external_dependency_loading: true,
+      });
+      connectQueue(posthog);
+    } catch {
+      // A failed download only costs the measurement.
+      stopQueue();
+    }
   });
 }

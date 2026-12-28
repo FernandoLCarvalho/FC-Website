@@ -1,6 +1,6 @@
-import posthog from "posthog-js";
 import type { AnswerId, SuggestedTopicId } from "@/chat/topics";
 import type { Locale } from "@/utils/i18n/locale";
+import { capture } from "./queue";
 
 /*
  * Every property is an id from a closed list. The chat promises not to keep
@@ -8,11 +8,6 @@ import type { Locale } from "@/utils/i18n/locale";
  */
 
 export type ContactChannel = "linkedin" | "github" | "email" | "whatsapp";
-
-function capture(event: string, properties?: Record<string, string>) {
-  // Not loaded when PostHog is not configured.
-  if (posthog.__loaded) posthog.capture(event, properties);
-}
 
 export function trackContactClicked(channel: ContactChannel) {
   capture("contact_clicked", { channel });
