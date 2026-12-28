@@ -15,7 +15,7 @@ export const es: ChatContent = {
     overview:
       "Es ingeniero de software full-stack y trabaja como desarrollador desde 2022. Construye productos web desde la interfaz hasta la API y los datos, y trabaja en Volpie.",
     volpie:
-      "Está en Volpie desde diciembre de 2024, en trabajo remoto. Se encarga del front-end, desarrolla funcionalidades de back-end en .NET y NestJS y creó el design system que comparten las aplicaciones.",
+      "Está en Volpie desde diciembre de 2024, en trabajo remoto. Trabaja de punta a punta: hizo la mayor parte del nuevo front-end en Next.js, incluido el design system, se encarga de la aplicación actual en React y Vite y desarrolla funcionalidades de back-end en .NET y NestJS.",
     f3s:
       "De noviembre de 2022 a diciembre de 2024 estuvo en F3S Software. Empezó en el front-end y pasó a full stack, con React, Next.js, NestJS y MariaDB.",
     volpie_internal:
@@ -39,17 +39,17 @@ export const es: ChatContent = {
     back_end:
       "En el back-end trabaja con .NET y NestJS: APIs, tareas en segundo plano, pagos y bases de datos SQL Server y PostgreSQL.",
     cloud:
-      "AWS es una de las cosas que más estudia hoy, y participa en el diseño de un nuevo servicio de back-end en esa plataforma. También usa Docker y CI/CD.",
+      "AWS es una de las cosas que más estudia hoy. Escribe propuestas de arquitectura en la nube con ella, las registra en ADRs y las valida con POCs y laboratorios, considerando trade-offs. También usa Docker y CI/CD.",
     architecture:
-      "Usa arquitectura hexagonal, que mantiene las reglas de negocio independientes de las bibliotecas, y estudia diseño de sistemas y sistemas distribuidos.",
+      "Usa arquitectura hexagonal en servicios NestJS, que mantiene las reglas de negocio independientes de las bibliotecas, y arquitectura de adapters en el nuevo front-end. Sopesa los trade-offs, valida las decisiones de arquitectura con POCs y laboratorios y estudia diseño de sistemas y sistemas distribuidos.",
     testing:
-      "Escribe pruebas automatizadas con Cypress, Vitest y Playwright, documenta componentes en Storybook y revisa pull requests.",
+      "Sus pruebas automatizadas, con Playwright, Vitest, Cypress y xUnit, se escriben con agentes de IA bajo su dirección y revisión. También documenta componentes en Storybook y revisa pull requests.",
     ai_work:
-      "Trabaja con agentes de IA todos los días, en Volpie y en sus proyectos personales. Antes de ejecutar, documenta: el objetivo, los límites, las decisiones de arquitectura y los criterios de aceptación. Solo entonces entran los agentes: uno escribe, otro revisa, y el cambio solo se acepta cuando cumple los criterios y las pruebas pasan.",
+      "Trabaja todos los días con un squad de agentes de IA, en Volpie y en sus proyectos personales. Antes de ejecutar, documenta: el objetivo, los límites, las decisiones de arquitectura y los criterios de aceptación. Solo entonces entran los agentes: uno escribe, otro revisa, y el cambio solo se acepta cuando cumple los criterios y las pruebas pasan.",
     ai_products:
       "En proyectos personales, ha usado modelos de lenguaje dentro de un producto (LexDesk), construyó un servidor MCP (Perceptual EQ) e hizo este chat.",
     education:
-      "Cursa la carrera de Ciencias de la Computación en Gran Faculdade y tiene un MBA en Ingeniería de Software de la USP/Esalq. Antes estudió producción musical.",
+      "Cursa la carrera de Ciencias de la Computación en Gran Faculdade y tiene un MBA en Ingeniería de Software de la USP/Esalq. Antes estudió producción musical. Entre los libros que orientan sus decisiones técnicas están Designing Data-Intensive Applications, Fundamentals of Software Architecture, Terraform: Up & Running y The Effective Software Engineer.",
     studies:
       "Estudia Ciencias de la Computación, y lo que más estudia ahora es diseño de sistemas, sistemas distribuidos y AWS.",
     languages: "El portugués es su lengua materna y su inglés es avanzado.",

@@ -165,6 +165,24 @@ article.role {
   font-variant-numeric: tabular-nums;
 }
 
+.references {
+  margin: var(--fc-space-2) 0 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--fc-font-body);
+  line-height: 1.5;
+}
+
+.references li {
+  padding: var(--fc-space-4) 0;
+  border-bottom: 1px solid var(--fc-border-panel);
+}
+
+.references cite {
+  font-style: normal;
+  font-weight: 700;
+}
+
 .map {
   width: min(100%, 520px);
   height: 320px;
