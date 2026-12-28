@@ -40,7 +40,7 @@
   "EXPERIENCE_VOLPIE_END_TO_END": "Features end to end: interface, APIs, workers and database.",
   "EXPERIENCE_VOLPIE_FRONT_END": "Most of the new Next.js front end, from the adapter architecture to the tests, including creating the design system, the code generator and CI; and the current React and Vite application.",
   "EXPERIENCE_VOLPIE_BACK_END": "Back end in .NET and NestJS, the latter with hexagonal architecture: APIs, workers, jobs, events, access rules, SQL Server and PostgreSQL.",
-  "EXPERIENCE_VOLPIE_TESTS": "Tests in Playwright, Vitest, Cypress and xUnit, written with AI agents under my direction and review.",
+  "EXPERIENCE_VOLPIE_TESTS": "Automated tests in Playwright, Vitest, Cypress and xUnit, written with AI agents under my direction and review.",
   "EXPERIENCE_VOLPIE_DECISIONS": "Cloud (AWS) architecture proposals, recorded in ADRs and validated with proofs of concept and labs, weighing trade-offs.",
   "EXPERIENCE_VOLPIE_PRODUCT": "Features defined with product and design, and pull request reviews.",
   "EXPERIENCE_VOLPIE_AI": "A squad of AI agents in daily work, with written briefs, acceptance criteria and independent review.",

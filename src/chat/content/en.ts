@@ -31,7 +31,7 @@ export const en: ChatContent = {
     this_site:
       "This site uses Next.js, TypeScript and React Three Fiber, in three languages. The code is public on his GitHub, and tests run on every pull request.",
     stack:
-      "Front end: React, Next.js and TypeScript. Back end: .NET, NestJS, PostgreSQL and SQL Server. Tests: Cypress, Vitest and Playwright.",
+      "Front end: React, Next.js and TypeScript. Back end: .NET, NestJS, PostgreSQL and SQL Server. Tests: Cypress, Vitest, Playwright and xUnit.",
     other_tech:
       "I can't confirm that here. What he uses most is React, Next.js, TypeScript, NestJS and .NET, and the About and Projects pages list the rest.",
     front_end:

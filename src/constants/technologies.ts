@@ -39,7 +39,7 @@ export const stackCategories = [
     id: "quality",
     titleKey: "STACK_QUALITY_TITLE",
     descriptionKey: "STACK_QUALITY_DESCRIPTION",
-    tools: ["Cypress", "Vitest", "Playwright", "Storybook", "Docker", "CI/CD"],
+    tools: ["Cypress", "Vitest", "Playwright", "xUnit", "Storybook", "Docker", "CI/CD"],
   },
   {
     id: "ai",
