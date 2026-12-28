@@ -8,9 +8,14 @@
     "description": "Full-stack software engineer in Goiânia, Brazil. TypeScript, React, Next.js, NestJS and .NET, from the interface to the API and the data.",
     "icons": [
       {
-        "src": "/favicon.ico",
-        "sizes": "1563x1563",
-        "type": "image/x-icon"
+        "src": "/icon-192.png",
+        "sizes": "192x192",
+        "type": "image/png"
+      },
+      {
+        "src": "/icon-512.png",
+        "sizes": "512x512",
+        "type": "image/png"
       }
     ]
   }
