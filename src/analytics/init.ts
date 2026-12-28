@@ -1,4 +1,5 @@
 import type { PostHogConfig } from "posthog-js/dist/module.slim";
+import { lookUpCountry } from "./country";
 import { trackPageviews } from "./pageviews";
 import {
   connectQueue,
@@ -50,7 +51,10 @@ export function initAnalytics(download = downloadPostHog) {
   trackPageviews();
   whenPageIsReady(async () => {
     try {
-      const posthog = await download();
+      const [posthog, country] = await Promise.all([
+        download(),
+        lookUpCountry(),
+      ]);
       posthog.init(token, {
         api_host: host,
         defaults: "2026-08-30",
@@ -74,7 +78,10 @@ export function initAnalytics(download = downloadPostHog) {
         advanced_disable_flags: true,
         disable_external_dependency_loading: true,
       });
-      connectQueue(posthog);
+      connectQueue(
+        posthog,
+        country ? { $geoip_country_code: country } : {},
+      );
     } catch {
       // A failed download only costs the measurement.
       stopQueue();

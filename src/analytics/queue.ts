@@ -3,6 +3,8 @@
  * each with the page and the moment it happened.
  */
 export type AnalyticsClient = {
+  /** Adds the properties to every later event, including the library's own. */
+  register(properties: Record<string, string>): unknown;
   capture(
     event: string,
     properties: Record<string, string>,
@@ -34,12 +36,7 @@ export function capture(event: string, properties?: Record<string, string>) {
   const url = new URL(window.location.href);
   const call: Call = [
     event,
-    {
-      ...campaign,
-      $current_url: url.href,
-      $pathname: url.pathname,
-      ...properties,
-    },
+    { $current_url: url.href, $pathname: url.pathname, ...properties },
     { timestamp: new Date() },
   ];
 
@@ -47,8 +44,15 @@ export function capture(event: string, properties?: Record<string, string>) {
   else pending!.push(call);
 }
 
-/** Sends what waited, in order, and everything from now on. */
-export function connectQueue(next: AnalyticsClient) {
+/**
+ * Sends what waited, in order, and everything from now on. The campaign and
+ * what is known about the visit go with all of it, until the page is left.
+ */
+export function connectQueue(
+  next: AnalyticsClient,
+  visit: Record<string, string> = {},
+) {
+  next.register({ ...campaign, ...visit });
   pending?.forEach((call) => next.capture(...call));
   pending = undefined;
   client = next;

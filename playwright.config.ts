@@ -42,6 +42,10 @@ export default defineConfig({
     baseURL: BASE_URL,
     reducedMotion: "reduce",
     trace: "on-first-retry",
+    // Also below the request interception, which may miss what is sent on unload.
+    launchOptions: {
+      args: ["--host-resolver-rules=MAP *.posthog.com ~NOTFOUND"],
+    },
   },
   projects: HEADED ? [
     {

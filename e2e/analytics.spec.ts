@@ -2,6 +2,7 @@ import { gunzipSync } from "node:zlib";
 import { en } from "../src/chat/content/en";
 import { COPY } from "./copy";
 import { test, expect } from "./fixtures";
+import { NavBar } from "./pages/nav-bar";
 import { POSTHOG_HOST } from "./posthog";
 
 /*
@@ -64,8 +65,12 @@ test("measures the visit, the contacts and the chat, and nothing personal", asyn
       true,
     );
   }, REFERRER);
-  // The chat limits questions per visitor.
-  await page.setExtraHTTPHeaders({ "x-forwarded-for": testInfo.testId });
+  await page.setExtraHTTPHeaders({
+    // The chat limits questions per visitor.
+    "x-forwarded-for": testInfo.testId,
+    // What Vercel adds in production.
+    "x-vercel-ip-country": "BR",
+  });
 
   await page.goto("/en?utm_source=linkedin&email=zanzibar%40example.com#zanzibar");
   const main = page.getByRole("main");
@@ -111,21 +116,38 @@ test("measures the visit, the contacts and the chat, and nothing personal", asyn
       "contact_clicked email",
     ]);
 
-  // Leaving, without unloading the page that still has to be read.
+  // Leaving from another page, without unloading what still has to be read.
+  // This link drops the campaign from the address.
+  await page.keyboard.press("Escape");
+  const nav = new NavBar(page);
+  if (await nav.hamburger.isVisible()) await nav.hamburger.click();
+  await nav.link("About me").click();
+  await expect.poll(() => names().slice(10)).toEqual(["$pageview"]);
   await page.evaluate(() =>
     window.dispatchEvent(new PageTransitionEvent("pagehide")),
   );
   await expect.poll(names).toContain("$pageleave");
 
-  for (const { properties } of events) {
+  const origin = new URL(baseURL!).origin;
+  for (const [index, { properties }] of events.entries()) {
     expect(properties).toMatchObject({
-      $current_url: `${new URL(baseURL!).origin}/en?utm_source=linkedin`,
+      $current_url:
+        index < 10 ? `${origin}/en?utm_source=linkedin` : `${origin}/en/about`,
+      utm_source: "linkedin",
+      $geoip_country_code: "BR",
       $referrer: "http://search.test",
       distinct_id: "$posthog_cookieless",
     });
     expect(properties).not.toHaveProperty("title");
     expect(properties).not.toHaveProperty("$prev_pageview_pathname");
   }
-  expect(events[0].properties.utm_source).toBe("linkedin");
   expect(payloads.join("\n")).not.toMatch(/zanzibar|databases/);
+});
+
+test("answers with no country outside Vercel", async ({ request }) => {
+  const response = await request.get("/api/country", { maxRedirects: 0 });
+
+  expect(response.status()).toBe(200);
+  expect(response.headers()["cache-control"]).toBe("no-store");
+  expect(await response.json()).toEqual({ country: null });
 });

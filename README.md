@@ -63,6 +63,8 @@ All are optional. Put them in `.env.local`. The `NEXT_PUBLIC_` prefix means **th
 
 PostHog counts page views, page leaves, clicks on the contacts and the resume, and chat use (opened, suggestion tapped, subject of a question). Its library is downloaded only after the page is ready, and events wait for it; a visit that leaves before the library loads is not counted. Addresses are sent without any parameter but `utm_*`, and referrers as their origin only. It runs cookieless and anonymous, so **Cookieless tracking** must be enabled in the PostHog project settings, or the events are discarded. Autocapture, session replay, heatmaps and error capture are off, and what a visitor types in the chat is never sent. The events are listed in `src/analytics/events.ts`.
 
+The visitor's country comes from `GET /api/country`, which returns only the two-letter code Vercel derives from the address (none on localhost) and is called only when PostHog is configured.
+
 ## Chat
 
 Visitors type a question or tap a suggestion. A model reads the question and picks among answers written in `src/chat/content/`; it never writes text that visitors see. `POST /api/chat` returns only topic ids: the browser already has the texts and shows them in the language selected on the site. Suggestions are answered in the browser, with no request. The previous question and its topic are sent along with each new question, so follow-ups are understood; nothing is stored.

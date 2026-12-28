@@ -1,8 +1,10 @@
 import { expect, test } from "@playwright/test";
+import { lookUpCountry } from "../../src/analytics/country";
 import { trackChatOpened } from "../../src/analytics/events";
 import { initAnalytics } from "../../src/analytics/init";
 import { connectQueue, stopQueue } from "../../src/analytics/queue";
 import { scrub } from "../../src/analytics/scrub";
+import { GET as countryRoute } from "../../src/app/api/country/route";
 import {
   answerSuggestion,
   askQuestion,
@@ -30,9 +32,21 @@ test.afterEach(() => {
   resetConversation();
 });
 
+const inBrazil = async () => Response.json({ country: "BR" });
+
 /** Just enough of a browser, and a PostHog that only records. */
-function start({ readyState = "complete", fails = false } = {}) {
+function start({
+  readyState = "complete",
+  fails = false,
+  country = inBrazil as typeof fetch,
+} = {}) {
   const sent: Sent[] = [];
+  const registered: Record<string, string>[] = [];
+  const lookups: string[] = [];
+  globalThis.fetch = (input, init) => {
+    lookups.push(String(input));
+    return country(input, init);
+  };
   const inits: unknown[][] = [];
   const listeners: Record<string, () => void> = {};
   const location = new URL(ENTRY);
@@ -64,6 +78,8 @@ function start({ readyState = "complete", fails = false } = {}) {
 
     return {
       init: (...args: unknown[]) => inits.push(args),
+      register: (properties: Record<string, string>) =>
+        registered.push(properties),
       capture: (...args: Sent) => sent.push(args),
     };
   });
@@ -71,6 +87,8 @@ function start({ readyState = "complete", fails = false } = {}) {
   return {
     sent,
     inits,
+    registered,
+    lookups,
     listeners,
     location,
     downloads: () => downloads,
@@ -94,8 +112,13 @@ const named = (sent: Sent[]) =>
 
 test("does not start or download without both variables", () => {
   let downloads = 0;
+  let lookups = 0;
   const download = async () => {
     downloads += 1;
+    throw new Error("unexpected");
+  };
+  globalThis.fetch = async () => {
+    lookups += 1;
     throw new Error("unexpected");
   };
 
@@ -109,6 +132,8 @@ test("does not start or download without both variables", () => {
   trackChatOpened();
 
   expect(downloads).toBe(0);
+  // Nor is the country asked for: see the stub that would have been called.
+  expect(lookups).toBe(0);
 });
 
 test("starts anonymous, with nothing read from the page", async () => {
@@ -175,14 +200,78 @@ test("keeps what happens before the download, once and in order", async () => {
     ["chat_opened", "/en"],
   ]);
   const [, entry, { timestamp }] = browser.sent[0];
-  expect(entry).toEqual({
-    $current_url: ENTRY,
-    $pathname: "/en",
-    utm_source: "linkedin",
-  });
+  expect(entry).toEqual({ $current_url: ENTRY, $pathname: "/en" });
   expect(timestamp.getTime()).toBeLessThanOrEqual(before);
-  // The campaign stays after the address loses it.
-  expect(browser.sent[3][1].utm_source).toBe("linkedin");
+});
+
+test("gives the entry campaign and the country to every event", async () => {
+  const browser = start();
+  // Gone from the address before PostHog arrives.
+  browser.navigate("/en/about");
+  expect(browser.lookups).toEqual([]);
+
+  await browser.arrive();
+
+  // Registered, so the library's own page leave has them too.
+  expect(browser.lookups).toEqual(["/api/country"]);
+  expect(browser.registered).toEqual([
+    { utm_source: "linkedin", $geoip_country_code: "BR" },
+  ]);
+});
+
+const noCountry: [string, typeof fetch][] = [
+  ["there is no header", async () => Response.json({ country: null })],
+  ["the answer is not a code", async () => Response.json({ country: "<b>" })],
+  ["the route fails", async () => new Response("no", { status: 500 })],
+  ["the request fails", async () => Promise.reject(new TypeError("offline"))],
+  [
+    "the answer never comes",
+    (_input, init) =>
+      new Promise((_resolve, reject) => {
+        init!.signal!.addEventListener("abort", () =>
+          reject(init!.signal!.reason),
+        );
+      }),
+  ],
+];
+
+for (const [when, country] of noCountry) {
+  test(`sends what waited, with no country, when ${when}`, async () => {
+    const browser = start({ country });
+    trackChatOpened();
+
+    await browser.arrive();
+
+    expect(browser.registered).toEqual([{ utm_source: "linkedin" }]);
+    expect(named(browser.sent)).toEqual([
+      ["$pageview", "/en"],
+      ["chat_opened", "/en"],
+    ]);
+  });
+}
+
+test("the country route tells the two letters and nothing else", async () => {
+  const ask = async (headers: Record<string, string>) => {
+    const response = countryRoute(
+      new Request("https://site.test/api/country", { headers }),
+    );
+    expect(response.headers.get("cache-control")).toBe("no-store");
+    return response.json();
+  };
+
+  expect(
+    await ask({
+      "x-vercel-ip-country": "BR",
+      "x-vercel-ip-city": "Goiania",
+      "x-forwarded-for": "203.0.113.7",
+    }),
+  ).toEqual({ country: "BR" });
+  expect(await ask({})).toEqual({ country: null });
+  expect(await ask({ "x-vercel-ip-country": "Brazil" })).toEqual({
+    country: null,
+  });
+  globalThis.fetch = async () => Response.json({ country: "PT" });
+  expect(await lookUpCountry()).toBe("PT");
 });
 
 test("drops everything when the download fails", async () => {
@@ -192,7 +281,10 @@ test("drops everything when the download fails", async () => {
   await browser.arrive();
   trackChatOpened();
   // Nothing may be left waiting for a client that will never come.
-  connectQueue({ capture: (...args) => browser.sent.push(args) });
+  connectQueue({
+    register: () => {},
+    capture: (...args) => browser.sent.push(args),
+  });
 
   expect(browser.sent).toEqual([]);
 });

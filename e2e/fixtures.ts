@@ -30,6 +30,8 @@ export const test = base.extend<Fixtures & Options>({
     await page.route(`${POSTHOG_HOST}/**`, (route) =>
       route.fulfill({ contentType: "application/json", body: "{}" }),
     );
+    // A reused server (E2E_REUSE_SERVER) may be measuring for real.
+    await page.context().route("**://*.posthog.com/**", (route) => route.abort());
 
     if (stubStarModel) {
       await page.route(STAR_MODEL_URL, (route) =>
