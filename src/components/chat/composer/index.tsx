@@ -13,18 +13,20 @@ export default function Composer({
   onSubmit: (question: string) => void;
 }) {
   const t = useTranslations();
-  const [draft, setDraft] = useState("");
-  const question = draft.trim();
-  const canSend = Boolean(question) && !isPending;
+  // The input is uncontrolled: typing only renders when the button changes.
+  const [hasText, setHasText] = useState(false);
+  const canSend = hasText && !isPending;
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault();
-    if (!canSend) {
+    const question = inputRef.current?.value.trim();
+    if (!question || isPending) {
       inputRef.current?.focus();
       return;
     }
     onSubmit(question);
-    setDraft("");
+    inputRef.current!.form!.reset();
+    setHasText(false);
   };
 
   return (
@@ -32,8 +34,10 @@ export default function Composer({
       <input
         ref={inputRef}
         className={styles.input}
-        value={draft}
-        onChange={(event) => setDraft(event.target.value)}
+        onChange={(event) => {
+          const next = Boolean(event.target.value.trim());
+          if (next !== hasText) setHasText(next);
+        }}
         aria-label={t("CHAT_INPUT")}
         placeholder={t("CHAT_INPUT")}
         maxLength={MAX_QUESTION_LENGTH}

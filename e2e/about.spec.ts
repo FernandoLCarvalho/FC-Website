@@ -1,6 +1,7 @@
 import { test, expect } from "./fixtures";
 import { COPY, LOCALES } from "./copy";
 import { education, roles, workflowSteps } from "../src/constants/career";
+import { references } from "../src/constants/references";
 import { stackCategories } from "../src/constants/technologies";
 import type { Page } from "@playwright/test";
 
@@ -35,6 +36,7 @@ test.describe("about", () => {
         copy.HOW_I_WORK_TITLE,
         copy.STACK_TITLE,
         copy.EDUCATION_TITLE,
+        copy.REFERENCES_TITLE,
         copy.LOCATION_TITLE,
       ]);
       for (const key of [
@@ -125,6 +127,22 @@ test.describe("about", () => {
         );
       }
       await expect(section.getByText(copy.LANGUAGES_SPOKEN)).toBeVisible();
+    });
+
+    test(`lists the reference books (${locale})`, async ({ page }) => {
+      await page.goto(`/${locale}/about`);
+      const section = sectionTitled(page, copy.REFERENCES_TITLE);
+      const entries = section.getByRole("listitem");
+
+      await expect(section.getByText(copy.REFERENCES_INTRO)).toBeVisible();
+      await expect(entries.locator("cite")).toHaveText(
+        references.map((book) => copy[book.titleKey]),
+      );
+      for (const [index, book] of references.entries()) {
+        for (const author of book.authors) {
+          await expect(entries.nth(index)).toContainText(author);
+        }
+      }
     });
 
     test(`shows Computer Science as in progress (${locale})`, async ({

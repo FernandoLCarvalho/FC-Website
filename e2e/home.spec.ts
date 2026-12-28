@@ -21,8 +21,8 @@ const CONTACT_COPY = [
   },
   {
     locale: "es",
-    resumeLanguage: "en",
-    resume: "/resume/fernando-carvalho-resume-en.pdf",
+    resumeLanguage: "es",
+    resume: "/resume/fernando-carvalho-curriculum-es.pdf",
     labels: ["Currículum", "LinkedIn", "GitHub", "Email", "WhatsApp"],
     message: "Hola Fernando, encontré tu sitio web y me gustaría conversar.",
     subject: "Contacto desde tu sitio web",

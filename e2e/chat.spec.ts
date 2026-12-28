@@ -192,6 +192,62 @@ test("shows that it is waiting and sends one question at a time", async ({
   await expect(input).toHaveAttribute("maxlength", "300");
 });
 
+test("sends with the button and ignores blank text", async ({ page }) => {
+  const requests = countChatRequests(page);
+  await page.goto("/en/about");
+  const { input, send, answer, open } = chat(page);
+  await open();
+
+  await input.fill("   ");
+  await expect(send).toHaveAttribute("aria-disabled", "true");
+  await input.press("Enter");
+  // Playwright treats aria-disabled as disabled; a visitor can still click it.
+  await send.click({ force: true });
+  await expect(input).toHaveValue("   ");
+  expect(requests).toHaveLength(0);
+
+  await input.fill(QUESTIONS.en.free);
+  await send.click();
+  await expect(answer(en.answers.back_end)).toBeVisible();
+  await expect(input).toHaveValue("");
+  await expect(send).toHaveAttribute("aria-disabled", "true");
+  expect(requests).toHaveLength(1);
+});
+
+test("typing does not render React again", async ({ page }) => {
+  // Stands in for React DevTools, which production builds also report to.
+  await page.addInitScript(() => {
+    let commits = 0;
+    Object.assign(window, {
+      reactCommits: () => commits,
+      __REACT_DEVTOOLS_GLOBAL_HOOK__: {
+        supportsFiber: true,
+        inject: () => 1,
+        onCommitFiberRoot: () => commits++,
+        onCommitFiberUnmount: () => {},
+      },
+    });
+  });
+  await page.goto("/en/about");
+  const { input, send, open } = chat(page);
+  await open();
+  const commits = () =>
+    page.evaluate(() =>
+      (window as unknown as { reactCommits: () => number }).reactCommits(),
+    );
+
+  // The first letter enables the send button: one render.
+  const opened = await commits();
+  await input.pressSequentially("W");
+  await expect(send).toHaveAttribute("aria-disabled", "false");
+  const enabled = await commits();
+  expect(enabled).toBeGreaterThan(opened);
+
+  await input.pressSequentially("hich databases does he know?");
+  await expect(input).toHaveValue(QUESTIONS.en.free);
+  expect(await commits()).toBe(enabled);
+});
+
 test("keeps waiting for the answer while the panel is closed", async ({
   page,
 }) => {

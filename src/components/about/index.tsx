@@ -1,5 +1,6 @@
 import { buildCurrentLocationMapUrl } from "./locationMap";
 import LocationSection from "./locationSection";
+import ReferencesSection from "./referencesSection";
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { education, roles, workflowSteps } from "@/constants/career";
@@ -29,7 +30,7 @@ export default async function AboutView() {
 
         <div className={styles.profileIntro}>
           <Image
-            src="/me.png"
+            src="/me.webp"
             alt="Fernando Carvalho"
             width={180}
             height={270}
@@ -146,6 +147,8 @@ export default async function AboutView() {
         </ul>
         <p className={styles.text}>{t("LANGUAGES_SPOKEN")}</p>
       </ContentSection>
+
+      <ReferencesSection />
 
       <LocationSection
         mapUrl={currentLocationMapUrl}

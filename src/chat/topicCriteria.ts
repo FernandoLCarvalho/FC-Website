@@ -21,7 +21,7 @@ export const TOPIC_CRITERIA: Record<TopicId, string> = {
   this_site: "how this website was built, its source code",
   stack: "technologies and tools in general",
   other_tech:
-    "whether he knows one real, named technology, language or tool that is NOT React, Next.js, TypeScript, JavaScript, .NET, C#, NestJS, Node, SQL Server, PostgreSQL, MariaDB, AWS, Docker, Cypress, Vitest, Playwright, Storybook, MUI, Tailwind or MCP; for example Rust, Go, Java, PHP, Kubernetes, Terraform, Azure, Angular or blockchain; or a kind of development such as games or mobile apps",
+    "whether he knows one real, named technology, language or tool that is NOT React, Next.js, TypeScript, JavaScript, .NET, C#, NestJS, Node, SQL Server, PostgreSQL, MariaDB, AWS, Docker, Cypress, Vitest, Playwright, xUnit, Storybook, MUI, Tailwind or MCP; for example Rust, Go, Java, PHP, Kubernetes, Terraform, Azure, Angular or blockchain; or a kind of development such as games or mobile apps",
   front_end:
     "front-end skills, React, Next.js, CSS, accessibility, design systems",
   back_end: "back-end skills, APIs, .NET, C#, NestJS, Node, databases, SQL",

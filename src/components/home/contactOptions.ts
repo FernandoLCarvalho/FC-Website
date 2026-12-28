@@ -37,8 +37,7 @@ export function buildContactOptions(
     {
       icon: "file",
       href: resumePath(locale),
-      // Only the Portuguese and English resumes exist.
-      hrefLang: locale === "pt" ? "pt" : "en",
+      hrefLang: locale,
       label: t("RESUME_CTA"),
     },
     {

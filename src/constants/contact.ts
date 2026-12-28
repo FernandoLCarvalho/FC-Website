@@ -4,11 +4,14 @@ const DEFAULT_CONTACT_EMAIL = "nando_carvalhoo@hotmail.com";
 const DEFAULT_GITHUB_URL = "https://github.com/FernandoLCarvalho";
 const DEFAULT_LINKEDIN_URL = "https://www.linkedin.com/in/fernandolcarvalho/";
 
-const RESUME_EN_PATH = "/resume/fernando-carvalho-resume-en.pdf";
-const RESUME_PT_PATH = "/resume/fernando-carvalho-curriculo-pt.pdf";
+const RESUME_PATHS: Record<Locale, string> = {
+  en: "/resume/fernando-carvalho-resume-en.pdf",
+  pt: "/resume/fernando-carvalho-curriculo-pt.pdf",
+  es: "/resume/fernando-carvalho-curriculum-es.pdf",
+};
 
 export function resumePath(locale: Locale) {
-  return locale === "pt" ? RESUME_PT_PATH : RESUME_EN_PATH;
+  return RESUME_PATHS[locale];
 }
 
 function publicEnvValue(value: string | undefined) {

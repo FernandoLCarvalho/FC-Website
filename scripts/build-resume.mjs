@@ -5,6 +5,7 @@ const fromRoot = (path) => fileURLToPath(new URL(`../${path}`, import.meta.url))
 const resumes = [
   { lang: "en", format: "Letter", file: "fernando-carvalho-resume-en.pdf" },
   { lang: "pt", format: "A4", file: "fernando-carvalho-curriculo-pt.pdf" },
+  { lang: "es", format: "A4", file: "fernando-carvalho-curriculum-es.pdf" },
 ];
 
 const browser = await chromium.launch();

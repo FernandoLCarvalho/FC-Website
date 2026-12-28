@@ -15,7 +15,7 @@ export const en: ChatContent = {
     overview:
       "He is a full-stack software engineer, working as a developer since 2022. He builds web products from the interface to the API and the data behind it, and works at Volpie.",
     volpie:
-      "He has been at Volpie since December 2024, working remotely. He looks after the front end, builds back-end features in .NET and NestJS, and created the design system shared by the applications.",
+      "He has been at Volpie since December 2024, working remotely. He works end to end: he built most of the new Next.js front end, including its design system, looks after the current React and Vite application, and builds back-end features in .NET and NestJS.",
     f3s:
       "From November 2022 to December 2024 he was at F3S Software. He started on the front end and moved to full stack, with React, Next.js, NestJS and MariaDB.",
     volpie_internal:
@@ -31,7 +31,7 @@ export const en: ChatContent = {
     this_site:
       "This site uses Next.js, TypeScript and React Three Fiber, in three languages. The code is public on his GitHub, and tests run on every pull request.",
     stack:
-      "Front end: React, Next.js and TypeScript. Back end: .NET, NestJS, PostgreSQL and SQL Server. Tests: Cypress, Vitest and Playwright.",
+      "Front end: React, Next.js and TypeScript. Back end: .NET, NestJS, PostgreSQL and SQL Server. Tests: Cypress, Vitest, Playwright and xUnit.",
     other_tech:
       "I can't confirm that here. What he uses most is React, Next.js, TypeScript, NestJS and .NET, and the About and Projects pages list the rest.",
     front_end:
@@ -39,17 +39,17 @@ export const en: ChatContent = {
     back_end:
       "On the back end he works with .NET and NestJS: APIs, background jobs, payments, and SQL Server and PostgreSQL databases.",
     cloud:
-      "AWS is one of the things he studies most right now, and he takes part in the design of a new back-end service on it. He also uses Docker and CI/CD.",
+      "AWS is one of the things he studies most right now. He writes cloud architecture proposals on it, records them in ADRs and validates them with proofs of concept and labs, weighing trade-offs. He also uses Docker and CI/CD.",
     architecture:
-      "He uses hexagonal architecture, which keeps business rules independent of libraries, and studies system design and distributed systems.",
+      "He uses hexagonal architecture in NestJS services, which keeps business rules independent of libraries, and adapter architecture in the new front end. He weighs trade-offs, validates architecture choices with proofs of concept and labs, and studies system design and distributed systems.",
     testing:
-      "He writes automated tests with Cypress, Vitest and Playwright, documents components in Storybook and reviews pull requests.",
+      "His automated tests, in Playwright, Vitest, Cypress and xUnit, are written with AI agents under his direction and review. He also documents components in Storybook and reviews pull requests.",
     ai_work:
-      "He works with AI agents every day, at Volpie and in personal projects. Before anything is built, he documents it: the goal, the limits, the architecture decisions and the acceptance criteria. Only then do the agents execute: one writes, another reviews, and a change is accepted only when it meets the criteria and the tests pass.",
+      "He works with a squad of AI agents every day, at Volpie and in personal projects. Before anything is built, he documents it: the goal, the limits, the architecture decisions and the acceptance criteria. Only then do the agents execute: one writes, another reviews, and a change is accepted only when it meets the criteria and the tests pass.",
     ai_products:
       "In personal projects he has used language models inside a product (LexDesk), built an MCP server (Perceptual EQ) and made this chat.",
     education:
-      "He is studying for a bachelor's degree in Computer Science at Gran Faculdade and holds an MBA in Software Engineering from USP/Esalq. Before that, he studied music production.",
+      "He is studying for a bachelor's degree in Computer Science at Gran Faculdade and holds an MBA in Software Engineering from USP/Esalq. Before that, he studied music production. Books that guide his technical decisions include Designing Data-Intensive Applications, Fundamentals of Software Architecture, Terraform: Up & Running and The Effective Software Engineer.",
     studies:
       "He is studying Computer Science, and what he studies most right now is system design, distributed systems and AWS.",
     languages:
@@ -59,7 +59,7 @@ export const en: ChatContent = {
     music:
       "He studied music production before software and still builds audio tools in his free time.",
     resume:
-      "The resume is on the home page, in English and Portuguese, as a PDF.",
+      "The resume is on the home page, in English, Portuguese and Spanish, as a PDF.",
     contact:
       "You can write to him on WhatsApp or by email, using the buttons below. LinkedIn and GitHub are on the home page.",
     opportunities:
