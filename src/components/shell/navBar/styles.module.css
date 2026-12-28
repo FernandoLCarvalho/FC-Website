@@ -17,14 +17,33 @@
   position: relative;
 }
 
+/* The fixed box keeps the header height and the compact grid as they are. */
 .logoWrapper {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: flex-start;
+  gap: 10px;
+  min-width: 50px;
+  height: 50px;
 }
 
-.logo {
-  min-width: 15%;
+.logoName {
+  color: var(--fc-color-text-strong);
+  font-size: 1rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* Below this width the name would run into the menu: keep it for screen readers only. */
+@media (max-width: 1199px) {
+  .logoName {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
 }
 
 .navDesktop {
