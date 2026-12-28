@@ -6,6 +6,7 @@ import {
   stopQueue,
   type AnalyticsClient,
 } from "./queue";
+import { scrub } from "./scrub";
 
 type PostHogClient = AnalyticsClient & {
   init(token: string, config: Partial<PostHogConfig>): unknown;
@@ -57,6 +58,9 @@ export function initAnalytics(download = downloadPostHog) {
         cookieless_mode: "always",
         person_profiles: "never",
         capture_pageview: false, // See trackPageviews.
+        // Would copy click ids out of the address; the queue keeps the utm_*.
+        save_campaign_params: false,
+        before_send: scrub,
         capture_pageleave: true,
         autocapture: false,
         rageclick: false,

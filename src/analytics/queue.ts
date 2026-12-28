@@ -32,7 +32,6 @@ export function capture(event: string, properties?: Record<string, string>) {
   if (!pending && !client) return;
 
   const url = new URL(window.location.href);
-  url.hash = "";
   const call: Call = [
     event,
     {

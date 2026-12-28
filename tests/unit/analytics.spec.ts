@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { trackChatOpened } from "../../src/analytics/events";
 import { initAnalytics } from "../../src/analytics/init";
-import { stopQueue } from "../../src/analytics/queue";
+import { connectQueue, stopQueue } from "../../src/analytics/queue";
+import { scrub } from "../../src/analytics/scrub";
 import {
   answerSuggestion,
   askQuestion,
@@ -116,16 +117,25 @@ test("starts anonymous, with nothing read from the page", async () => {
 
   expect(browser.inits).toHaveLength(1);
   expect(browser.inits[0][0]).toBe("phc_test");
-  expect(browser.inits[0][1]).toMatchObject({
+  // The whole object: turning anything on has to be a decision made here too.
+  expect(browser.inits[0][1]).toEqual({
     api_host: "https://posthog.invalid",
+    defaults: "2026-08-30",
     cookieless_mode: "always",
     person_profiles: "never",
     capture_pageview: false,
     capture_pageleave: true,
+    save_campaign_params: false,
+    before_send: scrub,
     autocapture: false,
+    rageclick: false,
+    capture_dead_clicks: false,
     capture_heatmaps: false,
     capture_exceptions: false,
+    capture_performance: false,
     disable_session_recording: true,
+    disable_surveys: true,
+    advanced_disable_flags: true,
     disable_external_dependency_loading: true,
   });
 });
@@ -166,7 +176,7 @@ test("keeps what happens before the download, once and in order", async () => {
   ]);
   const [, entry, { timestamp }] = browser.sent[0];
   expect(entry).toEqual({
-    $current_url: "https://site.test/en?utm_source=linkedin",
+    $current_url: ENTRY,
     $pathname: "/en",
     utm_source: "linkedin",
   });
@@ -181,8 +191,51 @@ test("drops everything when the download fails", async () => {
 
   await browser.arrive();
   trackChatOpened();
+  // Nothing may be left waiting for a client that will never come.
+  connectQueue({ capture: (...args) => browser.sent.push(args) });
 
   expect(browser.sent).toEqual([]);
+});
+
+test("cuts addresses down to the path and the campaign", () => {
+  const event = {
+    uuid: "1",
+    event: "$pageleave",
+    properties: {
+      $current_url:
+        "https://site.test/en?email=a%40b.com&utm_source=linkedin&gclid=1#token",
+      $referrer: "https://mail.test/inbox/a%40b.com?q=private",
+      $session_entry_url: "https://site.test/pt?name=private",
+      $session_entry_referrer: "android-app://com.linkedin.android/private",
+      $pathname: "/en",
+      title: "Another page",
+      $prev_pageview_pathname: "/wrong",
+      ph_keyword: "private",
+      channel: "email",
+    },
+    $set_once: {
+      $initial_current_url: "https://site.test/?key=private",
+      $initial_referrer: "$direct",
+    },
+  };
+
+  expect(scrub(event)).toEqual({
+    uuid: "1",
+    event: "$pageleave",
+    properties: {
+      $current_url: "https://site.test/en?utm_source=linkedin",
+      $referrer: "https://mail.test",
+      $session_entry_url: "https://site.test/pt",
+      $session_entry_referrer: "android-app://com.linkedin.android",
+      $pathname: "/en",
+      channel: "email",
+    },
+    $set_once: {
+      $initial_current_url: "https://site.test/",
+      $initial_referrer: "$direct",
+    },
+  });
+  expect(scrub(null)).toBeNull();
 });
 
 test("names the channel of each contact and the language of the resume", async () => {
