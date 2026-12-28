@@ -1,4 +1,4 @@
-const DEFAULT_SITE_URL = "https://fernando-carvalho-eosin.vercel.app";
+const DEFAULT_SITE_URL = "https://fernandolcarvalho.com";
 
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL?.trim().replace(/\/+$/, "") ||

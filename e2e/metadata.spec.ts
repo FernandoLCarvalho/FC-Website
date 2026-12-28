@@ -2,7 +2,7 @@ import { test, expect } from "./fixtures";
 import { COPY, LOCALES } from "./copy";
 
 // The Playwright web server blanks NEXT_PUBLIC_SITE_URL, so the default host applies.
-const SITE_URL = "https://fernando-carvalho-eosin.vercel.app";
+const SITE_URL = "https://fernandolcarvalho.com";
 const IMAGE_URL = `${SITE_URL}/social-preview.png`;
 const PAGES = [
   { key: "HOME", path: "" },
