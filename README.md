@@ -56,6 +56,12 @@ All are optional. Put them in `.env.local`. The `NEXT_PUBLIC_` prefix means **th
 | `NEXT_PUBLIC_LINKEDIN_URL` | LinkedIn link | A default in the same file |
 | `NEXT_PUBLIC_PHONE_NUMBER` | Number for the WhatsApp button | The button is hidden |
 | `NEXT_PUBLIC_API_KEY` | Google Maps Embed API key (restrict it by referrer) | The about page shows the location as text, without the map |
+| `NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN` | PostHog project token (public by design) | Nothing is measured |
+| `NEXT_PUBLIC_POSTHOG_HOST` | PostHog ingestion host, such as `https://us.i.posthog.com` | Nothing is measured |
+
+## Analytics
+
+PostHog counts page views, page leaves, clicks on the contacts and the resume, and chat use (opened, suggestion tapped, subject of a question). It runs cookieless and anonymous, so **Cookieless tracking** must be enabled in the PostHog project settings, or the events are discarded. Autocapture, session replay, heatmaps and error capture are off, and what a visitor types in the chat is never sent. The events are listed in `src/analytics/events.ts`.
 
 ## Chat
 

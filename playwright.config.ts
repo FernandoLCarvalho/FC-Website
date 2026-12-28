@@ -80,6 +80,9 @@ export default defineConfig({
       NEXT_PUBLIC_SITE_URL: "",
       CHAT_PROVIDER: "offline",
       TYPESAFE_API_KEY: "",
+      // Test visits are never measured, even with a local .env.local.
+      NEXT_PUBLIC_POSTHOG_PROJECT_TOKEN: "",
+      NEXT_PUBLIC_POSTHOG_HOST: "",
     },
   },
 });

@@ -1,3 +1,7 @@
+import {
+  trackChatQuestionAsked,
+  trackChatSuggestionClicked,
+} from "@/analytics/events";
 import { chatContent } from "@/chat/content";
 import type { SuggestedTopicId } from "@/chat/topics";
 import type { Locale } from "@/utils/i18n/locale";
@@ -49,6 +53,7 @@ export const resetConversation = () => publish(EMPTY);
 /** Answered in the browser, with no request. */
 export function answerSuggestion(topic: SuggestedTopicId) {
   append({ suggestion: topic, reply: { topics: [topic] } });
+  trackChatSuggestionClicked(topic);
 }
 
 /** The locale gives a tapped suggestion the text the visitor read. */
@@ -77,4 +82,5 @@ export async function askQuestion(question: string, locale: Locale) {
       exchange.id === id ? { ...exchange, reply } : exchange,
     ),
   );
+  trackChatQuestionAsked(reply.topics[0]);
 }
