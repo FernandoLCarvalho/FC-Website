@@ -278,6 +278,24 @@
   }
 }
 
+/* Hamburger layout: equal gaps between the three items, with the outer edges on
+   the home column (22px margins, contact buttons up to 420px wide). */
+@media (max-width: 639.98px) {
+  .header {
+    display: flex;
+    justify-content: space-between;
+    padding-inline: max(22px, calc(50% - 210px));
+  }
+
+  .logoWrapper {
+    min-width: 0;
+  }
+
+  .languageWrapper {
+    width: auto;
+  }
+}
+
 @media (min-width: 640px) {
   .navDesktop {
     display: flex;
