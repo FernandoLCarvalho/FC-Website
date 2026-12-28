@@ -59,7 +59,7 @@ export const en: ChatContent = {
     music:
       "He studied music production before software and still builds audio tools in his free time.",
     resume:
-      "The resume is on the home page, in English and Portuguese, as a PDF.",
+      "The resume is on the home page, in English, Portuguese and Spanish, as a PDF.",
     contact:
       "You can write to him on WhatsApp or by email, using the buttons below. LinkedIn and GitHub are on the home page.",
     opportunities:

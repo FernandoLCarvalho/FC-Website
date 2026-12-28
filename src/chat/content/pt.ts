@@ -58,7 +58,7 @@ export const pt: ChatContent = {
     music:
       "Ele estudou produção fonográfica antes do software e ainda cria ferramentas de áudio no tempo livre.",
     resume:
-      "O currículo está na página inicial, em português e inglês, em PDF.",
+      "O currículo está na página inicial, em português, inglês e espanhol, em PDF.",
     contact:
       "Você pode escrever para ele no WhatsApp ou por e-mail, nos botões abaixo. LinkedIn e GitHub estão na página inicial.",
     opportunities:
